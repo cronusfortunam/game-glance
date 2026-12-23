@@ -1,20 +1,25 @@
 import { isMemoHome } from '../src/home/guard';
-// Session scoped. No calls to a Decky daemon, local server or elevated service.
+import { openProfile, type Profile } from './profile';
 const values = new Map<string, unknown>();
-export function reset() {
+let profile: ReturnType<typeof openProfile> | undefined;
+export function reset(options?: Profile) {
     values.clear();
-    values.set('settings', {
-        enabled: true, spotlightHome: true, gameLogo: true, autoPreload: false,
-        homeStatusBar: false, playerCountPill: false, wishlistDeals: false,
-        libraryPage: false, mediaPage: false, mediaPageChosen: true,
-        storagePage: false, downloadsPage: false, settingsPage: false,
-    });
+    profile = undefined;
+    if (options) {
+        profile = openProfile(options);
+        values.set('settings',profile.initial);
+    }
 }
 export function callable(method: string) {
     return async (key: string, value?: unknown) => {
         switch (method) {
             case 'kv_get': return structuredClone(values.get(key) ?? null);
-            case 'kv_set': values.set(key, structuredClone(value)); return;
+            case 'kv_set':
+                if (key === 'settings') {
+                    if (!profile) throw Error('Profile closed');
+                    profile.save(value);
+                }
+                values.set(key, structuredClone(value)); return;
             case 'kv_delete': values.delete(key); return;
             case 'kv_delete_prefix': {
                 let count = 0;
@@ -43,11 +48,11 @@ export const routerHook = {
         if (patches.get(path) === patch) patches.delete(path);
     },
 };
-export const ready = () => patches.has('/library/home') && patches.has('/library/app/:appid');
+export const ready = (home = true) => (!home || patches.has('/library/home')) && patches.has('/library/app/:appid');
 
 export function adapt(route: Route): Route {
     const patch = patches.get(route?.path);
-    if (!patch || !ready()) return route;
+    if (!patch || !ready(false)) return route;
     try {
         const child = route.children as {type?: unknown; props?: {renderFunc?: unknown}} | undefined;
         if (route.path === '/library/home') {

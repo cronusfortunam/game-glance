@@ -7,7 +7,7 @@ const args = ['--yes','esbuild@0.25.12','windows/entry.ts','--bundle','--format=
 execFileSync('npx', args, { stdio:'inherit', shell: process.platform === 'win32' });
 const meta = JSON.parse(readFileSync('dist/windows-meta.json','utf8'));
 const out = meta.outputs['dist/windows-core.cjs'];
-for (const component of ['src/home/SpotlightHome.tsx','src/components/GameHero.tsx','windows/bridge.ts']) {
+for (const component of ['src/home/SpotlightHome.tsx','src/components/GameHero.tsx','windows/bridge.ts','windows/Settings.tsx','src/menu/components/GameGlancePages.tsx']) {
     if (!out.inputs[component]?.bytesInOutput) throw Error('Missing ' + component);
 }
 if (Object.keys(meta.inputs).some(path => path.includes('@decky/api/')) ||
@@ -19,7 +19,7 @@ writeFileSync('dist/windows-lab.mjs', `
 export function createAdapter({react, jsx, dom, ui}) {
     const modules = new Map([['react',react],['react/jsx-runtime',jsx],['react-dom',dom],['@decky/ui',ui]]);
     for (const [name, value] of modules) if (!value) throw Error('Missing host module '+name);
-    for (const key of ['Focusable','Navigation','afterPatch','createReactTreePatcher','findInReactTree','appDetailsClasses'])
+    for (const key of ['DialogButton','ToggleField','Focusable','Navigation','afterPatch','createReactTreePatcher','findInReactTree','appDetailsClasses'])
         if (!ui[key]) throw Error('Missing UI member '+key);
     const require = name => {
         if (!modules.has(name)) throw Error('Unknown import '+name);

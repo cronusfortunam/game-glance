@@ -22,6 +22,8 @@ pnpm exec tsc -p windows
 pnpm exec vitest run -c windows/vitest.config.ts
 node windows/build.mjs
 node windows/smoke.mjs
+node windows/ui-smoke.mjs
+node windows/restart.mjs
 ```
 
 Optional read-only check on a copy of the Steam UI directory, with no Steam process required.
@@ -30,11 +32,21 @@ Optional read-only check on a copy of the Steam UI directory, with no Steam proc
 node windows/inspect.mjs "D:\Lab\steamui"
 ```
 
-Linux ARM64 baseline on 23 December 2026: 4,216 upstream tests across 388 files, six adapter tests, type checking and ten bundle startup/disposal cycles passed. The smoke test uses React from npm and stand-in UI objects. Route tests exercise the real patch utilities with synthetic trees. They do not paint the full UI or exercise a controller. Static inspection is never sufficient to permit installation.
+Linux ARM64 baseline on 23 December 2026: 4,216 upstream tests across 388 files, nine adapter tests, type checking and ten bundle startup/disposal cycles passed. The smoke test uses React from npm and stand-in UI objects. Route tests exercise the real patch utilities with synthetic trees. They do not paint the full UI or exercise a controller. Static inspection is never sufficient to permit installation.
+
+## In-client settings
+
+Settings.tsx uses the original GameGlancePages, MenuAction, Steam focus helpers, design tokens and menu styles. The host must provide a Big Picture Settings entry even when Spotlight Home is off. No global keyboard or Xbox listener is installed. Back pops the picker or page, restores its parent focus and finally returns to Steam. External metadata, ProtonDB, the Decky updater, screensaver and unported pages are unavailable. The upstream Decky build retains its original options.
+
+The standalone entry uses localStorage scoped by Steam account and an exclusive Web Lock before registering UI or patches. A future Millennium host must use the same origin, storage partition and lock name, or provide an equivalent shared broker. Web Locks alone cannot exclude unrelated processes or different origins. A missing lock provider or uncertain host state must prevent attachment. Stop before switching accounts. Profile storage is separate from disposable metadata. On a write error the page reports it and reloads the last saved values.
+
+The DOM smoke uses linkedom, React and substituted Steam controls. restart.mjs launches two Node processes with a temporary Web Storage database. The second verifies the selected square cover and disabled Spotlight Home, then toggles Home back on. Neither test runs a Steam client.
+
+Windows 11 platform check (Node 24.14, 23 December 2026): the profile functions with TypeScript annotations removed passed a temporary disk round trip, separate-account check and concurrent lock refusal with Node's LockManager. Reproduce with Node 24.5+ via `node windows/platform.mjs`. Read-only inspection of installed Steam UI stamp 11362878 found both route signatures in a split chunk. The runtime lock inside CEF, Xbox navigation, automatic registration and retention across an actual Steam restart remain unverified.
 
 ## Host contract and release gate
 
-The generated module exports createAdapter({react, jsx, dom, ui}). Supply the matching native React, JSX runtime, DOM and UI bindings before calling start(host). The UI argument must provide the subset of @decky/ui used by the views, including focus, navigation, menus, class maps and tree utilities. The factory checks only the essential members. No live binding provider exists yet. The host must verify cleanSession and bigPicture, subscribe once, restore pristine routes on disposal and stop before either condition changes. An uncertain plugin inventory must fail closed. There is no automatic conflict detector yet.
+The generated module exports createAdapter({react, jsx, dom, ui}). Supply the matching native React, JSX runtime, DOM and UI bindings before calling start(host). The UI argument must provide the subset of @decky/ui used by the views, including focus, navigation, menus, class maps and tree utilities. The factory checks only the essential members. No live binding provider exists yet. For standalone use, call startStandalone(account, integration) with registerSettings(name, Page), invalidateRoutes(), subscribe(transform) and live host flags. The register function returns a disposer and renders Page with a close callback. The host must verify cleanSession and bigPicture, subscribe once, restore pristine routes on disposal and stop before either condition changes. An uncertain plugin inventory must fail closed. There is no automatic conflict detector yet.
 
 1. Reproduce in a disposable Windows 11 profile on an isolated Steam install. Record build and UI fingerprints. Verify native control behavior first. Preserve a checksum-verified backup and test restoration before any live trial. Do not disable verification, change security settings or expose debugging.
 2. Check [#88](https://github.com/michpalm/game-glance/issues/88) with cold start, already-open Home, delayed settings, missing metadata and repeated restarts. Check [#121](https://github.com/michpalm/game-glance/issues/121) with consecutive game changes and native fallback. The reporter described a prerelease fix. Verify independently.

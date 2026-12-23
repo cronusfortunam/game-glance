@@ -1,3 +1,6 @@
+import {session} from './fixture.mjs';
+import {settings} from '../src/data/settings';
+import {Settings} from './Settings';
 import { expect, test, vi } from 'vitest';
 import { start, type Host } from './entry';
 import { ready, callable, fetchNoCors } from './bridge';
@@ -17,7 +20,7 @@ vi.mock('@decky/ui', async () => {
 function fixture() {
     const dispose = vi.fn();
     let apply: Parameters<Host['subscribe']>[0];
-    const host: Host = { bigPicture: true, cleanSession: true, subscribe(fn) { apply = fn; return dispose; } };
+    const host: Host = { ...session(), bigPicture: true, cleanSession: true, subscribe(fn) { apply = fn; return dispose; } };
     return { host, dispose, transform: (r: any): any => apply(r) };
 }
 test('only clean Big Picture sessions, one instance, restart and stale callback', async () => {
@@ -105,4 +108,56 @@ test('direct Steam memo and nested renderFunc preserve frozen route inputs', asy
         const unknown = {path:app.path,children:{props:{}}};
         expect(transform(unknown)).toBe(unknown);
     } finally { stop(); }
+});
+
+test('settings page registers and detaches, preferences survive a fresh session per account',async()=>{
+    const disk = new Map();
+    const detach = vi.fn();
+    const registerSettings = vi.fn(()=>detach);
+    const invalidateRoutes = vi.fn();
+    const host = {...fixture().host,...session(disk),registerSettings,invalidateRoutes};
+    const stop = await start(host);
+    try {
+        expect(registerSettings).toHaveBeenCalledWith('Game Glance',Settings);
+        await settings.setCoverShape('square');
+        await settings.setPageShading('none');
+        await settings.setSpotlightHome(false);
+        expect(invalidateRoutes).toHaveBeenCalledTimes(1);
+    } finally { stop(); }
+    expect(detach).toHaveBeenCalledOnce();
+    const other = session(disk);
+    other.profile.account = '2';
+    const close = await start({...fixture().host,...other});
+    expect(settings.get().spotlightHome).toBe(true);
+    close();
+    const restart = await start({...fixture().host,...session(disk)});
+    try {
+        expect(settings.get()).toMatchObject({coverShape:'square',pageShading:'none',spotlightHome:false});
+        expect(ready(false)).toBe(true);
+        await settings.setSpotlightHome(true);
+        expect(ready()).toBe(true);
+    } finally { restart(); }
+});
+test('existing owner blocks startup, invalid profile is preserved',async()=>{
+    const host = fixture().host;
+    const {claim} = await import('./profile');
+    const release = await claim(host.locks);
+    await expect(start(host)).rejects.toThrow('already running');
+    release();
+    const disk = new Map([['game-glance.windows.v1.1','{']]);
+    await expect(start({...host,...session(disk)})).rejects.toThrow();
+    expect([...disk.values()]).toEqual(['{']);
+    expect(ready()).toBe(false);
+});
+test('Home off releases its cached route while Game Info remains live',async()=>{
+    const {host,transform}=fixture();
+    const stop=await start(host);
+    try {
+        const route = {path:'/library/home',children:{$$typeof:Symbol.for('react.element'),props:{},type:()=>null}};
+        expect(transform(route)).not.toBe(route);
+        await settings.setSpotlightHome(false);
+        expect(transform(route)).toBe(route);
+        const app = {path:'/library/app/:appid',renderFunc:()=>null};
+        expect(transform(app)).not.toBe(app);
+    } finally {stop();}
 });

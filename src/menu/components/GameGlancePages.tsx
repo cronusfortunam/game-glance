@@ -22,7 +22,13 @@ import { ACCENT_MODE_COPY, ACCENT_MODE_LABELS, ACCENT_SWATCHES, type AccentMode 
 const rows = (children: ReactElement[] | ReactElement) => <Focusable className="gg-plugin-rows" flow-children="column">{children}</Focusable>;
 const error = (text: string) => text ? <p className="gg-menu-error" role="alert">{text}</p> : null;
 
-export function HomePage({ v, a }: PageProps) {
+type CorePage = {
+    v: Pick<PageProps['v'], 'settings'|'error'|'collectionRow'|'rowName'|'rowChosen'|'rowChoices'|'game'>;
+    a: Pick<PageProps['a'], 'run'|'store'|'open'|'back'|'changeMatch'|'openHltb'|'removeOverride'>;
+    offline?: boolean;
+};
+
+export function HomePage({ v, a, offline }: CorePage) {
     const s = v.settings;
     const shown = homeRows(s, v.collectionRow);
     const has = (row: (typeof shown)[number]) => shown.includes(row);
@@ -57,7 +63,7 @@ export function HomePage({ v, a }: PageProps) {
             {has('recommendedRow') && <SegmentRow<RecommendedRow> id="gg:home:recommendedRow" label="Recommended row" options={RECOMMENDED_ROWS}
                 labels={RECOMMENDED_ROW_LABELS} description={RECOMMENDED_ROW_COPY[s.recommendedRow]}
                 value={s.recommendedRow} onSelect={value => a.run(a.store.setRecommendedRow(value))} />}
-            {has('wishlistDeals') && <ToggleRow id="gg:home:wishlistDeals" label="Show wishlist deals"
+            {!offline && has('wishlistDeals') && <ToggleRow id="gg:home:wishlistDeals" label="Show wishlist deals"
                 description="Sends your Steam ID to Steam's public store to find games on sale from your wishlist. Off by default."
                 checked={s.wishlistDeals} onChange={value => a.run(a.store.setWishlistDeals(value))} />}
         </>)}
@@ -65,7 +71,7 @@ export function HomePage({ v, a }: PageProps) {
     </>;
 }
 
-export function HomeRowPicker({ v, a }: PageProps) {
+export function HomeRowPicker({ v, a }: CorePage) {
     return <>
         <Crumb parent="Home" title="Games row" />
         <Focusable className="gg-plugin-list" flow-children="column">{v.rowChoices.map(choice =>
@@ -75,18 +81,18 @@ export function HomeRowPicker({ v, a }: PageProps) {
     </>;
 }
 
-export function GameInfoPicker({ v, a, slot }: SlotPickerProps) {
+export function GameInfoPicker({ v, a, slot, offline }: CorePage & Pick<SlotPickerProps, 'slot'>) {
     const current = slotValue(v.settings, slot);
     return <>
         <Crumb parent="Game page" title={slotLabel(slot)} />
-        <Focusable className="gg-plugin-list" flow-children="column">{slotChoices(slot).map(choice =>
+        <Focusable className="gg-plugin-list" flow-children="column">{slotChoices(slot).filter(id => !offline || (id !== 'protondb' && id !== 'hltb')).map(choice =>
             <MenuAction key={choice ?? 'none'} id={`${GAME_INFO_VIEW}:${slot}:${choice ?? 'none'}`} className="gg-plugin-picker" selected={choice === current}
                 onAction={() => { a.run(a.store.setInfoSlot(slot, choice)); a.back(); }}>{slotValueLabel(choice)}</MenuAction>)}
         </Focusable>
     </>;
 }
 
-export function GamePage({ v, a }: PageProps) {
+export function GamePage({ v, a, offline }: CorePage) {
     const game = v.game;
     return <>
         <Crumb parent="Game Glance" title="Game page" />
@@ -99,11 +105,11 @@ export function GamePage({ v, a }: PageProps) {
             {SLOT_INDEXES.map(slot => <MenuAction key={slot} id={`gg:game-page:slot:${slot}`} className="gg-plugin-picker" onAction={() => a.open(`${GAME_INFO_VIEW}:${slot}`)}>
                 <span>{slotLabel(slot)}</span><span className="gg-plugin-value">{slotValueLabel(slotValue(v.settings, slot))}<LuChevronRight aria-hidden="true" /></span>
             </MenuAction>)}
-            {v.settings.infoSlots.featured === 'hltb' && <SegmentRow<Tier> id="gg:game-page:hltbTier" label="HowLongToBeat time"
+            {!offline && v.settings.infoSlots.featured === 'hltb' && <SegmentRow<Tier> id="gg:game-page:hltbTier" label="HowLongToBeat time"
                 description="Which time the featured HowLongToBeat stat shows. A game without it shows the next it has."
                 options={['main', 'mainExtras', 'completionist']} labels={{ main: 'Main', mainExtras: 'Main + Extras', completionist: '100%' }}
                 value={v.settings.hltbTier} onSelect={value => a.run(a.store.setHltbTier(value))} />}
-            <h3>HowLongToBeat match</h3>
+            {offline ? <p className="gg-plugin-note">HowLongToBeat estimates are unavailable. Playtime and achievements do not measure story progress.</p> : <><h3>HowLongToBeat match</h3>
             {game ? <div className="gg-plugin-card">
                 <div className="gg-plugin-card-title"><span>{game.name}</span><span className="gg-plugin-dim">{game.match}</span></div>
                 <Focusable className="gg-plugin-buttons" flow-children="row">
@@ -111,7 +117,7 @@ export function GamePage({ v, a }: PageProps) {
                     {game.matched && <MenuAction id="gg:game-page:open" onAction={a.openHltb}><LuArrowUpRight aria-hidden="true" />Open on HowLongToBeat</MenuAction>}
                     {game.override && <MenuAction id="gg:game-page:remove" onAction={a.removeOverride}>Remove override</MenuAction>}
                 </Focusable>
-            </div> : <p className="gg-plugin-note">Open a game page first.</p>}
+            </div> : <p className="gg-plugin-note">Open a game page first.</p>}</>}
         </>)}
         {error(v.error)}
     </>;
@@ -220,7 +226,7 @@ export function GeneralPage({ v, a }: PageProps) {
 }
 
 /** Game Glance › Personalize: how Home and the game page look (moved out of General in 4.1, plus the Home row's covers). */
-export function PersonalizePage({ v, a }: PageProps) {
+export function PersonalizePage({ v, a, offline }: CorePage) {
     const s = v.settings;
     return <>
         <Crumb parent="Game Glance" title="Personalize" />
@@ -247,8 +253,8 @@ export function PersonalizePage({ v, a }: PageProps) {
                 checked={s.storePill} onChange={value => a.run(a.store.setStorePill(value))} />
             <ToggleRow id="gg:personalize:familyPill" label="Family Sharing pill" description="Whose library a shared game comes from. Off also hides the choice of copy it opens."
                 checked={s.familyPill} onChange={value => a.run(a.store.setFamilyPill(value))} />
-            <ToggleRow id="gg:personalize:playerCountPill" label="Player count" description="How many people are playing now, from Steam."
-                checked={s.playerCountPill} onChange={value => a.run(a.store.setPlayerCountPill(value))} />
+            {!offline && <ToggleRow id="gg:personalize:playerCountPill" label="Player count" description="How many people are playing now, from Steam."
+                checked={s.playerCountPill} onChange={value => a.run(a.store.setPlayerCountPill(value))} />}
         </>)}
         {error(v.error)}
     </>;

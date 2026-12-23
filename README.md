@@ -11,7 +11,12 @@ The goal is to open Steam as usual, browse your games in Spotlight Home and land
 | Spotlight Home | Original HomeGate wraps a native Home fixture | Rendering, artwork, focus and transitions |
 | Game Info | Original GameHero is inserted before the Play controls in a fixture | Real app details, external games and return from play |
 | Other pages | Unregistered routes pass through unchanged | Friends, Store, Library, downloads, overlay and Steam Input |
+| Big Picture settings | Original Home, Game page and Personalize controls, account-specific storage and Back navigation | Steam settings entry, Xbox focus and Steam restart |
 | Metadata | Session cache, optional services unavailable | Windows providers and validation |
+
+### Settings on the TV
+
+The intended path is **Big Picture → Settings → Game Glance**. The lab mounts the original controls for cover shape, corners, hero art, shading, game logos, accent colors, rows, feeds and statistics. The external utility is reserved for installation, updates, activation, deactivation and restoration. Unsupported pages stay native. No Millennium edition is installed or required by the lab.
 
 HowLongToBeat gives **estimated play times**. Neither hours played nor achievements establish actual story progress. Cross-origin lookups are disabled in this experiment.
 
