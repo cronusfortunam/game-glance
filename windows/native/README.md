@@ -40,8 +40,28 @@ The client's Vite graph exposes the React and DOM factories through the core chu
 
 ## Next gate
 
-- [ ] Verify virtualization and boot a disposable Windows session. Verify the absence of shared writable Steam folders and competing loaders.
-- [ ] Establish a clean client baseline and test backup restoration. Recheck the UI fingerprints and loaded graph. If they differ, stop and update the bindings against the new build.
+- [x] Verify virtualization and boot a disposable Windows session with no mapped writable Steam folders.
+- [ ] Verify absence of competing loaders and complete authenticated baseline.
+- [x] Verify clean client startup and matching UI fingerprints (1797911173 / 11362878, 6/6 hashes).
+- [ ] Test backup restoration and loaded graph after authentication. If fingerprints differ, stop and update the bindings against the new build.
 - [ ] Confirm a supported local load path under normal Steam verification and content security policy. Reject mechanisms requiring remote debugging or weakened protections.
 - [ ] Demonstrate the two views and native fallback in CEF, then wire the in-client settings registry and repeat after a complete client restart.
 - [ ] Run the remaining [release checks](../README.md) before publishing any media, binary or upstream proposal.
+
+## Disposable Windows baseline · 24 December 2026
+
+A real Windows 11 24H2 (build 26100) Sandbox was started after enabling firmware virtualization and completing the required Windows restart. The only mapped folders were a dedicated read-only lab input and an empty write-enabled results directory. Clipboard, audio input and video input redirection were disabled. No installed Steam directory, user profile or account data was shared.
+
+The initial automatic PowerShell script was blocked by the guest's default execution policy. The policy was left unchanged. Instead, the official Valve installer was downloaded from the Steam CDN into lab input, verified on the host with Authenticode (Valid, Valve Corp.), then run **inside the guest** using the [Windows Sandbox CLI](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-cli) in its existing user session:
+
+```powershell
+wsb list --raw
+wsb exec --id <verified-sandbox-id> -c 'C:\Lab\SteamSetup.exe /S /D=C:\SteamLab' -r ExistingLogin --raw
+wsb exec --id <verified-sandbox-id> -c 'cmd.exe /c start C:\SteamLab\steam.exe -bigpicture' -r ExistingLogin --raw
+````
+
+The installer SHA-256 observed in this run was `7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb`; this records the tested artifact, not a permanent expected hash for new downloads. Revalidate the publisher signature when obtaining a new installer.
+
+The 32-bit bootstrap initially hit intermittent HTTP errors, then downloaded and installed its normal update. The 64-bit bootstrap recovered after ordinary retries. No networking, signature verification, execution policy or Steam validation settings were changed. The 64-bit update completed at 00:28 local time and installed stable client **1797911173**. Steam and Steam WebHelper started, and the actual Big Picture sign-in screen was visually verified inside the Sandbox window. Guest `steamui/index.html` declared **CLSTAMP 11362878**. Independently hashing all six chunks in `verify.mjs` with CertUtil returned an exact match (6/6). The host Steam installation was not launched or modified during this test.
+
+**Gate now:** clean guest startup and build fingerprints verified; authentication is pending. No credentials were collected, copied or shared. The live route loader, settings, restart/rollback, controller and full Game Glance integration remain unverified. No release should be published. A normal Steam sign-in is required before testing authenticated views; do not transfer the host's session tokens into the guest.
