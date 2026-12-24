@@ -6,9 +6,11 @@ import * as DOM from 'react-dom';
 import { createAdapter } from '../../dist/windows-lab.mjs';
 import { createRouteHost, GAMEPAD } from './router';
 import { cleanInventory, steamId64 } from './session';
+import { InlineSettingsPanel } from './InlineSettingsPanel';
+import { FaGamepad } from 'react-icons/fa';
 
 export default SDK.definePlugin(() => {
-    let dispose: (()=>void) | undefined, closeModal: (()=>void) | undefined;
+    let dispose: (()=>void) | undefined;
     let settingsPage: React.ComponentType<{close():void}> | undefined;
     let ended = false, mode = -1, account: string|undefined, busy = false, revision=0;
     let status = 'Waiting for Big Picture';
@@ -27,7 +29,7 @@ export default SDK.definePlugin(() => {
     const cleanup=()=>{
         ++revision;
         const stop=dispose; dispose=undefined;
-        try {stop?.();} finally {settingsPage=undefined; closeModal?.(); closeModal=undefined;}
+        try {stop?.();} finally {settingsPage=undefined;}
     };
     const sync=async()=>{
         if (ended || busy) return;
@@ -65,19 +67,11 @@ export default SDK.definePlugin(() => {
             console.warn('[Game Glance Lab] Host unavailable',e);
         } finally {busy=false;}
     };
-    function open() {
-        if (!safe() || !settingsPage || closeModal) return;
-        const Page=settingsPage;
-        const modal=SDK.showModal(<Page close={()=>{closeModal?.();closeModal=undefined;}}/>,undefined,{
-            strTitle:'Game Glance',bNeverPopOut:true,fnOnClose:()=>{closeModal=undefined;}
-        });
-        closeModal=()=>modal.Close();
-    }
     function Content() {
         const label=React.useSyncExternalStore(fn=>{listeners.add(fn);return ()=>listeners.delete(fn);},()=>status);
         if (!SDK.Field || !SDK.DialogButton) return <p>Game Glance: native settings controls unavailable.</p>;
         return <><SDK.Field label="Game Glance for Windows (experimental)" description={label}/>
-            <SDK.DialogButton disabled={!settingsPage} onClick={open} onOKButton={open}>Game Glance settings</SDK.DialogButton></>;
+            <InlineSettingsPanel Page={settingsPage} Button={SDK.DialogButton}/></>;
     }
     const modeHandle=SteamClient.UI.RegisterForUIModeChanged(next=>{
         if(mode!==next){cleanup();mode=next;account=undefined;}
@@ -88,7 +82,7 @@ export default SDK.definePlugin(() => {
     });
     const timer=setInterval(()=>void sync(),3000);
     void sync();
-    return {icon:<span>GG</span>,content:<Content/>,onDismount(){
+    return {title:"Game Glance",icon:<FaGamepad/>,content:<Content/>,onDismount(){
         ended=true; clearInterval(timer); modeHandle.unregister(); loginHandle.unregister(); cleanup();
     }};
 });
