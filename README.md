@@ -22,7 +22,7 @@ This is an **unofficial community fork**, adapting [Michael Palma's original Gam
 | [Windows project & installation details](windows/millennium/README.md) | [Install the original Game Glance](https://github.com/michpalm/game-glance#install) |
 | [Current verification](windows/millennium/SANDBOX.md) | [Latest upstream release](https://github.com/michpalm/game-glance/releases/latest) |
 
-> **Windows status:** the automated Windows build and installer tests pass, and the release-format package has rendered in real Steam on Windows 11. The physical 4K/120 Hz and HDR/SDR checks remain pending. A stable Windows download has not been published. The Decky ZIP is not a Windows installer.
+> **Windows status:** the automated Windows build and installer tests pass, and the release-format package has rendered in real Steam on Windows 11. A real Windows 4K/120 Hz SDR desktop layout has been verified at 300% scaling, including the Home and Game Info pages and left menu. Live HDR game output and physical panel appearance remain unverified. A stable Windows download has not been published. The Decky ZIP is not a Windows installer.
 
 ## See it in action
 
