@@ -38,11 +38,12 @@ it('makes the native full-width footer transparent including its gradient border
     expect(rule).toMatch(/background:\s*transparent\s*!important/);
 });
 
-it('centers native button hints without a surrounding capsule or fill',()=>{
+it('preserves the original left/right legend geometry without a surrounding capsule',()=>{
     const css=readFileSync(new URL('./theme/game-glance-minimal/bigpicture.custom.css',import.meta.url),'utf8');
     const rule=css.match(/#Footer > \[data-ggw-footer-row="true"\]\s*\{([^}]+)\}/)?.[1];
     expect(rule).toMatch(/border:\s*0\s*!important/);
     expect(rule).toMatch(/background:\s*transparent\s*!important/);
     expect(rule).toMatch(/backdrop-filter:\s*none\s*!important/);
-    expect(rule).toMatch(/justify-content:\s*center\s*!important/);
+    expect(rule).not.toMatch(/\b(?:width|flex|margin-inline|padding-inline|justify-content|align-items|gap)\s*:/);
+    expect(css).not.toMatch(/\[data-ggw-footer-spacer="true"\]\s*\{[^}]*display:\s*none/);
 });

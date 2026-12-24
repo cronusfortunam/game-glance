@@ -71,6 +71,10 @@ The first candidate did not switch because the actual initial source was mouse (
 
 At the owner's request, theme v0.2.3 removes only the surrounding fill, blur, border and shadow from the centered footer row while leaving each native glyph and its label intact. The CSS regression was checked red against the previous rule and green with the new rule. Guarded installation retained plugin v0.0.9 and installed CSS SHA-256 `5221f3dc2e9bc4e61d6aa8772359393a7c4f021857b1bad0bc127e825aab59d3`. On cold start, the log again confirmed zero controllers and native keyboard hints initialized at 11:12:42. The 3440-pixel-wide bottom capture at 11:12:54 showed F1/Intro/Esc, no outer capsule and no divider across the reflection. No host Steam changes.
 
+## Original legend distribution · 11:15 CET
+
+Theme v0.2.4 restores Steam's original flexible spacer and native row/group geometry at the owner's request: Menu on the left, Select and Back on the right, with no background, capsule or gradient divider. Regression check failed on the centered v0.2.3 stylesheet and passed on v0.2.4. The guarded guest install retained v0.0.9 and CSS SHA-256 `0ab564e26934aefff274045f666fec7e2ad7b41f7ee57728f05f5d3124c08f68` matched the candidate. At 11:15:14 the native input initializer again confirmed zero controllers and keyboard hints; the 3440-pixel-wide bottom capture at 11:15:29 showed F1 Menu at left, Enter Select and Esc Back at right with the cover reflection intact. Production Steam untouched.
+
 ## Release gates
 
 - Actual Xbox, PlayStation and other controllers, mixed input and Steam Input overlays. No matching physical gamepad reported in guest inventory.
