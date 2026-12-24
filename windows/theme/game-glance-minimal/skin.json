@@ -1,0 +1,32 @@
+{
+  "name": "Game Glance Minimal (Lab)",
+  "author": "Cronus Fort(e)",
+  "description": "Companion theme for Game Glance on Windows: understated native Big Picture menus and header.",
+  "version": "0.1.0",
+  "Patches": [
+    {
+      "MatchRegexString": "^Steam Big Picture Mode$",
+      "TargetCss": "bigpicture.custom.css"
+    },
+    {
+      "MatchRegexString": "^MainMenu_",
+      "TargetCss": "bigpicture.custom.css"
+    },
+    {
+      "MatchRegexString": "^QuickAccess_",
+      "TargetCss": "bigpicture.custom.css"
+    },
+    {
+      "MatchRegexString": "Menu$",
+      "TargetCss": "bigpicture.custom.css"
+    },
+    {
+      "MatchRegexString": ".ModalDialogPopup",
+      "TargetCss": "bigpicture.custom.css"
+    },
+    {
+      "MatchRegexString": ".FullModalOverlay",
+      "TargetCss": "bigpicture.custom.css"
+    }
+  ]
+}

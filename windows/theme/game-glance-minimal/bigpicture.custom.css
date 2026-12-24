@@ -1,0 +1,75 @@
+/* Game Glance Minimal — Windows lab, Steam 1797911173.
+   Native control geometry, text, glyphs and focus actions remain Steam's.
+   Selectors checked against actual installed Steam CSS. No broad HTML styling. */
+:root :is(.fWRX0yh9hj0-, .ohwv1LXybu8-, .X3myue4-4og-) {
+  background: linear-gradient(180deg,#0b131beb, #0b131b8c) !important;
+  box-shadow: inset 0 -1px 0 #ffffff12;
+}
+:root :is(.fWRX0yh9hj0-, .BstMTJr1luw-) :is(.w7TBIgmaBbo-, .lhX9ZmHy3h8-, ._1sxQzJMAGQg-),
+:root :is(._1sxQzJMAGQg-, .fS3qERS7kuE-) img {
+  border-radius: 50% !important;
+}
+:root :is(.fWRX0yh9hj0-, .BstMTJr1luw-) :is(.JB0I-4VGcik-, .j9ZasN2EzZY-) {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: .03em;
+}
+
+/* The actual Vite DashboardMenu uses its own size variables. */
+:root ._0yCNN1EddGM- {
+  --menu-background: #101923 !important;
+  --menu-item-height: 40px !important;
+  --menu-icon-size: 18px !important;
+  --menu-font-size: 16px !important;
+  --menu-item-padding: 3px 22px 3px 18px !important;
+  border-radius: 14px;
+}
+:root ._0yCNN1EddGM- .B4iENTMLB-M- {
+  border-radius: 10px;
+}
+:root ._0yCNN1EddGM- .c1eoWoB8Zpw- {
+  border-radius: 10px;
+}
+:root ._0yCNN1EddGM- ._84ElDKWnk64- {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  letter-spacing: .01em;
+}
+
+/* Previous/native alternate MainMenu variant. */
+:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) {
+  background: linear-gradient(150deg,#142130,#0b121a) !important;
+  border-radius: 12px;
+}
+:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.J-MX1wQSIYU-,.kT2EQLNh0vw-,.NUH730g8h9I-,.K8qCeOKfwRI-) {
+  border-radius: 10px;
+}
+:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.NUH730g8h9I-,.K8qCeOKfwRI-) {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding-inline: 18px !important;
+}
+:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.zAWgbOhGjXE-,.niyvQOS3y0E-) {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+/* Native gamepad context menus, not desktop context menus.
+   Do not override Steam's selected/focused background or text colour. */
+:root ._8DByIe8Ea8E- .MTKb4J7AMgY- {
+  border-radius: 16px;
+}
+:root ._8DByIe8Ea8E- .O19fZ13-A5w- {
+  min-width: 235px !important;
+  padding: 10px 14px !important;
+  font-size: 16px !important;
+  border-radius: 9px !important;
+}
+:root ._8DByIe8Ea8E- .q3pFgCOI2yI- {
+  font-weight: 550;
+  letter-spacing: .02em;
+}
+:root ._8DByIe8Ea8E- .kn3J3BWkqGc- {
+  opacity: .5;
+}
