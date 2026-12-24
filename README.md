@@ -30,14 +30,22 @@ This is an **unofficial community fork**, adapting [Michael Palma's original Gam
 ### Spotlight Home
 Your library takes centre stage. Select a game to see its art, native Play controls and at-a-glance information.
 
-![Spotlight Home in Steam Big Picture on Windows](docs/showcase/spotlight-home-windows.jpg)
+![Spotlight Home hero with play time and achievements visible](docs/showcase/spotlight-home-windows-4k-detail.jpg)
+
+<details>
+<summary>Full ultrawide Home layout</summary>
+
+![Spotlight Home library shelf in Steam Big Picture on Windows](docs/showcase/spotlight-home-windows.jpg)
+
+<sub>Earlier ultrawide capture, with account details and statistic values hidden for privacy.</sub>
+</details>
 
 ### A game page made for the screen
 Full-width artwork, clean controls, play time and achievements, without replacing Steam's actual launch actions.
 
-![Game Glance's Portal 2 game page on Windows](docs/showcase/game-page-windows.jpg)
+![Game Glance's Portal 2 game page on Windows with play time and achievements visible](docs/showcase/game-page-windows-4k.jpg)
 
-<sub>Real screenshots from the Windows release-format test in Steam Big Picture (Spanish Steam locale, ultrawide Windows Sandbox). Account avatar and individual statistics are redacted; artwork belongs to its respective owners. The images are not mockups.</sub>
+<sub>Real captures from the Windows release-format tests: the 4K detail views preserve the actual play time and achievements. Cropped only to exclude account identity and, on Home, unrelated library entries. Artwork belongs to its respective owners; these are not mockups.</sub>
 
 For the original SteamOS/Linux experience, see the [upstream demos and feature documentation](https://github.com/michpalm/game-glance#game-glance).
 
