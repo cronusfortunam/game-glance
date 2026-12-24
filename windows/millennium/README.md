@@ -1,4 +1,12 @@
-# Millennium adapter — experimental
+# Game Glance for Windows · Millennium lab
+
+Unofficial Windows adaptation of [Game Glance](https://github.com/michpalm/game-glance) by Michael Palma and contributors. The upstream MIT license and credits remain in place.
+
+**Development build for Windows Sandbox only.** Keep it out of your regular Steam installation. There is no stable installer yet. [Sandbox results and known limitations](./SANDBOX.md) supersede earlier experiment notes below.
+
+In a prepared lab with Steam closed, run the lab setup and choose **Yes** to install or update both parts. Steam opens in Big Picture. Press **F2**, select **Plugins → Game Glance → Game Glance settings**, then **Home**, **Game page** or **Personalize**. To restore the original interface, exit Steam and run setup again, choosing **No**. This keeps your preferences and Plugins Hub.
+
+## Earlier development notes
 
 This branch is separate from the independent loader experiment. Millennium 3.8.0's published router API is used with explicit GamePad mode (4). Both upstream views are reused from the shared Windows core. The prototype refuses unknown or competing plugin inventory; coexistence with Float, CSS Loader and NativeGameLink is **not** verified. It registers a settings content page through Millennium's normal plugin interface; a controller-accessible entry in Big Picture still requires live verification.
 

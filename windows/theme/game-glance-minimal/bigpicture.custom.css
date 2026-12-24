@@ -1,6 +1,6 @@
 /* Windows Big Picture only. Keep Steam's native geometry, hit targets and glyphs. */
 .GamepadMode {
-  --ggw-panel: #111a22;
+  --ggw-panel: #0c1016;
   --ggw-line: #ffffff19;
   --ggw-focus: #90e2dc;
 }
@@ -49,13 +49,13 @@
 }
 :root ._0yCNN1EddGM- ._84ElDKWnk64- {
   font-size: 16px !important;
-  font-weight: 500 !important;
+  font-weight: 700 !important;
   letter-spacing: .01em;
 }
 
 /* Previous/native alternate MainMenu variant. */
 .BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) {
-  background: linear-gradient(150deg,#142130,#0b121a) !important;
+  background: rgba(12,16,22,.75) !important;
   border-radius: 12px;
 }
 .BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.J-MX1wQSIYU-,.kT2EQLNh0vw-,.NUH730g8h9I-,.K8qCeOKfwRI-) {
@@ -69,43 +69,64 @@
 }
 .BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.zAWgbOhGjXE-,.niyvQOS3y0E-) {
   font-size: 16px !important;
-  font-weight: 500 !important;
+  font-weight: 700 !important;
 }
 
-/* Native gamepad context menus, not desktop context menus.
-   Do not override Steam's selected/focused background or text colour. */
-.GamepadMode ._8DByIe8Ea8E- .MTKb4J7AMgY- {
+/* Port of src/contextMenus/menuCss.ts (style A) and src/menu/styles.ts.
+   BrowserViews have independent roots. Keep Steam's nav nodes and hit boxes.
+   Fallback to the native dim where compositing crosses window boundaries. */
+.BasicUI .cTzdmBsj0u8-, .nYSRqsISvko- .QC-urYkMmYw- {
+  background: rgba(12,16,22,.75) !important;
   border-radius: 16px;
+  box-shadow: inset 0 0 0 1.5px rgba(182,199,224,.49), inset 0 1px 0 rgba(255,255,255,.08);
+  font-family: "Motiva Sans",Arial,sans-serif;
+  text-shadow: 0 1px 2px #0009;
 }
-.GamepadMode ._8DByIe8Ea8E- .O19fZ13-A5w- {
-  min-width: 235px !important;
-  padding: 10px 14px !important;
-  font-size: 16px !important;
-  border-radius: 9px !important;
-}
-.GamepadMode ._8DByIe8Ea8E- .q3pFgCOI2yI- {
-  font-weight: 550;
-  letter-spacing: .02em;
-}
-.GamepadMode ._8DByIe8Ea8E- .kn3J3BWkqGc- {
-  opacity: .5;
-}
-
-/* SURFACE_RIM and IDLE_TILE from src/styles/tokens.ts. */
-.nYSRqsISvko- .QC-urYkMmYw-, .BasicUI .cTzdmBsj0u8- {
-  background: linear-gradient(150deg,#142130,#0b121a) !important;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px rgba(182,199,224,.24);
+.BasicUI .cTzdmBsj0u8- .K8qCeOKfwRI- {
+  width: calc(100% - 16px);
+  margin-inline: 8px;
+  border-radius: 12px;
+  box-sizing: border-box;
 }
 .nYSRqsISvko- .ldDpFgRYF7Q- {
-  background: #142130;
-  box-shadow: 0 0 7px 10px #142130;
-  font-weight: 550;
+  background: transparent;
+  box-shadow: none;
+  font-size: 20px;
+  font-weight: 800;
 }
-.GamepadMode ._8DByIe8Ea8E- .MTKb4J7AMgY- {
-  margin-top: 12px;
-  background: #111a22;
-  outline: 1.5px solid rgba(182,199,224,.49);
+.GamepadMode :is(.BasicUIContextMenu,._8DByIe8Ea8E-) .MTKb4J7AMgY- {
+  background: rgba(12,16,22,.40) !important;
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(182,199,224,.49);
+  border-radius: 16px;
+  padding: 8px;
   box-shadow: 0 0 0 1px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08);
-  padding: 0 8px;
+  margin-block: 2px;
+  max-height: calc(100% - 4px);
+}
+.GamepadMode :is(.BasicUIContextMenu,._8DByIe8Ea8E-) .contextMenuItem {
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: rgba(255,255,255,.90) !important;
+  text-shadow: 0 1px 2px #0009;
+}
+.GamepadMode :is(.BasicUIContextMenu,._8DByIe8Ea8E-) .contextMenuItem:is(.gpfocus,:focus,.I9gEZvVo2Eg-,:hover),
+.BasicUI .cTzdmBsj0u8- .K8qCeOKfwRI-:is(.gpfocus,:focus,:hover) {
+  background: rgba(255,255,255,.12) !important;
+  color: rgba(255,255,255,.9) !important;
+  outline: 2px solid #fff !important;
+  outline-offset: -2px;
+}
+.GamepadMode .BasicUIContextMenu .contextMenuItem:is([aria-disabled="true"],:disabled,.disabled,[disabled]) {
+  opacity: .45;
+}
+.GamepadMode ._8DByIe8Ea8E- .kn3J3BWkqGc- {
+  height: 1px;
+  background: rgba(255,255,255,.10);
+  margin: 4px 14px;
+}
+.GamepadMode ._8DByIe8Ea8E- .q3pFgCOI2yI- {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #0009;
 }
