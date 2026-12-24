@@ -83,10 +83,20 @@ The separate `BuildWindows.cmd` build now resolves a compatible Steam root throu
 
 Both installers compiled within Windows Sandbox. The target preflight test was red before implementation, then passed all nine checks including the actual guest registry. A disposable folder with a space in its name used a copied guest Steam executable and synthetic configuration. All nine round-trip checks passed: install, exact repeat, uninstall, existing plugin and unknown field preservation, and refusing unknown plugins/competing themes with no write. The generic candidate then successfully updated the actual guest installation via explicit `C:\SteamLab`; installed v0.0.9 package hash matched, and a fresh cold start again initialized native keyboard hints for zero controllers (this time source 1, index -1). No production files were modified. Automatic GUI selection, signed packaging, prerequisite bootstrap, coexistence and physical controller tests remain release gates.
 
+## Physical Xbox trial and rollback · 11:35–11:42 CET
+
+With the owner's explicit agreement, the Windows candidate was temporarily installed on the actual Windows Steam installation after a byte-for-byte configuration backup and disabling the other extensions/themes for isolation. The generic installer completed with an explicit target. The actual Game Glance log showed one controller, and the footer showed Xbox glyphs (Xbox logo, A, B) without the artificial Steam Deck legend, capsule or divider. The owner confirmed actual controller navigation, A, B and menu at 11:41. This does not establish mixed-device hotplug, PlayStation, overlay or other controller support.
+
+The generic uninstaller exited successfully. The original configuration was restored with its original SHA-256, all four previously enabled extensions and the previous theme were present, and the temporary plugin, theme and installer records were absent. Normal Big Picture restarted. No private configuration, library or screenshots are published.
+
+## CSS Loader 1.3 compatibility isolation · 11:44–11:48 CET
+
+Back in the isolated Windows Sandbox, the official CSS Loader 1.3 package (SHA-256 `ef266bf74e62a6167a34d99d74410c9289d8c1026f5e8a7899bddc83f57b0e9a`, matching the official release) was added with no Float theme. With Game Glance and CSS Loader both enabled, the Steam client loaded its native UI but Game Glance's hooks did not initialize, and the default controller legend was visible. Restoring the original two-plugin baseline restored Game Glance's hooks and zero-controller keyboard initialization on cold start (11:45:33). CSS Loader alone started native Big Picture and created its data directory; this does not demonstrate all CSS Loader functions. Re-enabling both reproduced the missing Game Glance initialization (11:47). This isolates an incompatibility in the combined startup configuration; it does not yet identify the precise loader/adapter mechanism. The sandbox was stopped and its baseline config hash restored; the CSS Loader candidate was staged inactive. No production modification or coexistence claim.
+
 ## Release gates
 
-- Actual Xbox, PlayStation and other controllers, mixed input and Steam Input overlays. No matching physical gamepad reported in guest inventory.
+- Actual Xbox navigation confirmed on the host. Still verify PlayStation and other controllers, mixed input/hotplug and Steam Input overlays. No physical gamepad is passed into the guest.
 - Local native and external fixture launch/exit passed in the guest. Extend to third-party launchers and controller overlays; never start the host via Remote Play for this test.
-- NativeGameLink, Float and competing themes. Unknown enabled plugins block installation. No coexistence claim.
+- NativeGameLink, Float and competing themes. CSS Loader 1.3 combined startup regression reproduced; root cause and fix pending. Unknown enabled plugins block installation. No coexistence claim.
 - Full localization, accessible focus and scaling, all dialogs, avatar during route changes, 4K 120 Hz, HDR/SDR and frame pacing.
 - Cold start without existing Millennium, actual power-loss recovery (simulated interrupted/corrupt journal passed), long-session resource checks, other Steam builds, remaining installer UI paths, notices for any bundled dependencies, real release video and privacy-reviewed screenshots.
