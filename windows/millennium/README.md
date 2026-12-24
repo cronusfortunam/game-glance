@@ -2,7 +2,7 @@
 
 Unofficial Windows adaptation of [Game Glance](https://github.com/michpalm/game-glance) by Michael Palma and contributors. The upstream MIT license and credits remain in place.
 
-**Development build for Windows Sandbox only.** Keep it out of your regular Steam installation. There is no stable installer yet. [Sandbox results and known limitations](./SANDBOX.md) supersede earlier experiment notes below.
+**Development build for Windows Sandbox only.** Keep it out of your regular Steam installation. There is no stable installer yet. The v0.0.8 source candidate removes the redundant optional native-chrome setting; the paired theme owns the native appearance by default. It has not yet been installed in the guest. [Sandbox results and known limitations](./SANDBOX.md) supersede earlier experiment notes below.
 
 In a prepared lab with Steam closed, run the lab setup and choose **Yes** to install or update both parts. Steam opens in Big Picture. Press **F2**, select **Plugins → Game Glance → Game Glance settings**, then **Home**, **Game page** or **Personalize**. To restore the original interface, exit Steam and run setup again, choosing **No**. This keeps your preferences and Plugins Hub.
 

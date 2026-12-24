@@ -4,7 +4,7 @@
 
 ## What is original
 
-Home and Game Info use the shared upstream views. The inline settings page uses GameGlancePages and SettingRows inside Plugins Hub. The gear menu adapts style A from src/contextMenus/menuCss.ts and the focus and surface values from src/styles/tokens.ts. F1, F2, the header and Steam settings keep Valve's layout. They do not implement the upstream centered menu, radial navigation or artwork panel. The experimental native chrome switch in plugin v7 is separate from the theme. Leave it off during tests.
+Home and Game Info use the shared upstream views. The inline settings page uses GameGlancePages and SettingRows inside Plugins Hub. The gear menu adapts style A from src/contextMenus/menuCss.ts and the focus and surface values from src/styles/tokens.ts. F1, F2, the header and Steam settings keep Valve's layout. They do not implement the upstream centered menu, radial navigation or artwork panel. The experimental native chrome switch in plugin v7 is separate from the theme. Leave it off during v7 tests. In the v0.0.8 source candidate, the companion theme is the only owner of the native appearance; the redundant switch and periodic CSS injection are no longer in the plugin runtime.
 
 ## Observations
 
@@ -43,6 +43,12 @@ Smoke.ps1 uses the two pinned lab package hashes. Run only where local script po
 - **Reproduction:** build the recovered source using `BuildLab.cmd C:\Lab\game-glance-v7.star C:\GameGlanceLabBackup\guarded01.exe`; with a managed lab install and Steam closed, run `ClosureRecovery.cmd` and `ClosureRoundTrip.cmd`. These scripts deliberately test the disposable guest fixture and must never be used on a production install.
 
 - **Installer GUI follow-up (04:00 CET):** the actual localized Yes button was identified in the disposable guest dialog and activated. The dialog closed, Steam automatically started, and the subsequent screenshot showed Game Glance with the floating header. The UI automation helper could not retrieve the exit code of an already-existing process; the visible result and Steam process list were independently verified. GUI remove/cancel, a generic Steam installation path, and clean bootstrap without Millennium remain untested.
+
+## Source candidate v0.0.8 — 10:25 CET
+
+The installed companion theme already provides the default appearance, but v0.0.7 also exposed a legacy **Minimal Steam menu and header** toggle and periodically injected a second stylesheet. That creates two competing appearance owners. The regression smoke deliberately passed a legacy preference to the settings page; the old bundle failed because the redundant toggle was visible. The new bundle removes that toggle, does not read or write the legacy preference, and retains the native route guard, settings navigation and persisted Home/Game Info preferences. The old experimental helper and its tests remain as source reference only; neither is imported by the new runtime. The companion theme files are unchanged.
+
+The settings DOM smoke, Windows adapter tests (20), the full upstream suite (4,217 tests), adapter TypeScript check, and Starlight packaging passed. Developer package SHA-256 `5d23b3034c8e4b85026b0890d2392c9fb979d55f21eb49cba3c98bb641838a05`. This is a source-only candidate; YetiBox was offline, so v0.0.8 is **not installed or visually verified**. Previous physical and coexistence release gates remain in force. Do not reuse the v7-specific hash pins in the older lab smoke scripts for this new package; build and record a new explicit fixture hash for v8 before running those tests.
 
 ## Release gates
 

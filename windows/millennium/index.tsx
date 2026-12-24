@@ -8,14 +8,10 @@ import { createRouteHost, GAMEPAD } from './router';
 import { cleanInventory, steamId64 } from './session';
 import { InlineSettingsPanel } from './InlineSettingsPanel';
 import { FaGamepad } from 'react-icons/fa';
-import { createNativeChrome, chromePreference, type NativeChromePreference, collectChromeDocuments } from './nativeChrome';
 
 export default SDK.definePlugin(() => {
     let dispose: (()=>void) | undefined;
-    let settingsPage: React.ComponentType<{close():void;nativeChrome?:NativeChromePreference}> | undefined;
-    const chrome=createNativeChrome();
-    let preference:NativeChromePreference|undefined;
-    let stopChromePreference:(()=>void)|undefined;
+    let settingsPage: React.ComponentType<{close():void}> | undefined;
     let ended = false, mode = -1, account: string|undefined, busy = false, revision=0;
     let status = 'Waiting for Big Picture';
     const listeners = new Set<()=>void>();
@@ -30,20 +26,8 @@ export default SDK.definePlugin(() => {
     };
     const safe=()=>!ended && mode===GAMEPAD && !!account && cleanInventory(inventory());
     const router = createRouteHost(SDK.routerHook as any,safe);
-    let lastChromeStatus='';
-    const syncChrome=()=>{
-        if(!dispose || !safe() || !preference?.get()) { chrome.clear(); lastChromeStatus=''; return; }
-        try {
-            const docs=collectChromeDocuments(SDK.Router?.WindowStore,typeof SDK.getGamepadNavigationTrees==='function'?()=>SDK.getGamepadNavigationTrees():undefined);
-            const maps=Array.isArray(SDK.classMapList)?SDK.classMapList:[];
-            const applied=chrome.sync(docs,maps);
-            const state='docs='+docs.length+' maps='+maps.length+' styled='+applied;
-            if(state!==lastChromeStatus){lastChromeStatus=state;console.info('[Game Glance Lab] Native chrome '+state);}
-        } catch(e) {chrome.clear();if(lastChromeStatus!=='error'){lastChromeStatus='error';console.warn('[Game Glance Lab] Native chrome unavailable',String(e));}}
-    };
     const cleanup=()=>{
         ++revision;
-        stopChromePreference?.();stopChromePreference=undefined;preference=undefined;chrome.clear();lastChromeStatus='';
         const stop=dispose; dispose=undefined;
         try {stop?.();} finally {settingsPage=undefined;}
     };
@@ -62,22 +46,21 @@ export default SDK.definePlugin(() => {
                 setStatus(mode!==GAMEPAD ? 'Open Big Picture to activate' : 'Unknown account or other plugins active; native Steam retained');
                 return;
             }
-            if (dispose) {syncChrome();return;}
+            if (dispose) return;
             const currentRevision=revision;
             const adapter=createAdapter({react:React,jsx:JSX,dom:DOM,ui:SDK});
-            const pref=chromePreference(window.localStorage,account!);
             const stop=await adapter.startStandalone(account!,{
                 get bigPicture(){return mode===GAMEPAD;},
                 get cleanSession(){return safe();},
                 subscribe:router.subscribe,
                 invalidateRoutes:router.invalidateRoutes,
                 registerSettings(_name:string,Page:typeof settingsPage) {
-                    settingsPage=Page ? ({close})=><Page close={close} nativeChrome={pref}/> : undefined;
+                    settingsPage=Page;
                     return ()=>{settingsPage=undefined;};
                 }
             });
             if (ended || revision!==currentRevision || !safe()) {stop(); return;}
-            dispose=stop; preference=pref; stopChromePreference=pref.subscribe(syncChrome);syncChrome(); setStatus('Game Glance route hooks registered');
+            dispose=stop; setStatus('Game Glance route hooks registered');
             console.info('[Game Glance Lab] GamePad hooks registered');
         } catch(e) {
             cleanup(); setStatus('Unavailable; native Steam retained');

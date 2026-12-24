@@ -56,8 +56,9 @@ for (const cycle of cycles) {
     assert.ok(backButton.querySelector('svg'));
     await click('gg:card:personalize');
     assert.ok(main.textContent.includes('Cover shape'));
-    assert.ok(main.textContent.includes('Minimal Steam menu and header'));
-    const prior=chrome;await click('gg:personalize:nativeChrome');assert.equal(chrome,!prior);
+    assert.ok(!main.textContent.includes('Minimal Steam menu and header'), 'the bundled companion theme is the only native appearance owner');
+    assert.equal(main.querySelector('[data-gg-focus="gg:personalize:nativeChrome"]'),null);
+    assert.equal(chrome,false,'legacy appearance preference must not be changed');
     if (!cycle) await click('gg:personalize:coverShape:square');
     assert.equal(saved().coverShape,'square');
     assert.equal(main.querySelector('[data-gg-focus="gg:personalize:coverShape:square"]').getAttribute('aria-pressed'),'true');
