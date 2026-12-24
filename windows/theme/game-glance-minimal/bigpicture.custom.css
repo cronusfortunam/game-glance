@@ -4,10 +4,32 @@
   --ggw-line: #ffffff19;
   --ggw-focus: #90e2dc;
 }
-.GamepadMode .fWRX0yh9hj0- {
-  background: #0c141bf5 !important;
-  box-shadow: inset 0 -1px var(--ggw-line);
+.GamepadMode .fWRX0yh9hj0-:has(input[type="search"]) {
+  width: fit-content !important;
+  max-width: calc(100% - 32px);
+  margin-left: auto;
+  left: auto !important;
+  right: 16px !important;
+  top: 12px !important;
+  padding: 3px 4px;
+  border-radius: 24px;
+  background: rgba(12,16,22,.68) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px rgba(182,199,224,.4), 0 3px 12px #0003;
 }
+.GamepadMode .fWRX0yh9hj0- .xoD0HmS4Uks- {
+  flex: 0 0 40px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 22px;
+}
+.GamepadMode .fWRX0yh9hj0- .xoD0HmS4Uks-:is(.NmQANejKHEI-,.gpfocuswithin,:focus-within) {
+  flex: 1 1 min(36vw, 460px);
+  width: min(36vw, 460px);
+  padding-inline: 40px 8px;
+}
+.GamepadMode .fWRX0yh9hj0- > .Panel { border-radius: 22px; }
+
 :is(.GamepadMode .fWRX0yh9hj0-, .fWRX0yh9hj0-.GamepadMode) .avatarHolder {
   border-radius: 50%;
 }
