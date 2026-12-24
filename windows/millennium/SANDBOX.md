@@ -75,6 +75,14 @@ At the owner's request, theme v0.2.3 removes only the surrounding fill, blur, bo
 
 Theme v0.2.4 restores Steam's original flexible spacer and native row/group geometry at the owner's request: Menu on the left, Select and Back on the right, with no background, capsule or gradient divider. Regression check failed on the centered v0.2.3 stylesheet and passed on v0.2.4. The guarded guest install retained v0.0.9 and CSS SHA-256 `0ab564e26934aefff274045f666fec7e2ad7b41f7ee57728f05f5d3124c08f68` matched the candidate. At 11:15:14 the native input initializer again confirmed zero controllers and keyboard hints; the 3440-pixel-wide bottom capture at 11:15:29 showed F1 Menu at left, Enter Select and Esc Back at right with the cover reflection intact. Production Steam untouched.
 
+## Generic target installer candidate · 11:29 CET
+
+The owner switched on a physical Xbox controller. Host XInput slot 0 returned success, while every guest XInput slot returned 1167 (device not connected). Controller Companion's translated keyboard/mouse events are not evidence of physical gamepad passthrough. No physical input pass is claimed.
+
+The separate `BuildWindows.cmd` build now resolves a compatible Steam root through the registered installation paths, or an explicit absolute local folder. It shows the chosen directory before GUI changes, rejects missing Millennium/Plugins Hub, invalid Valve executable metadata, ambiguous targets and reparse paths. The original `BuildLab.cmd` remains Sandbox-only. The guarded write/journal mechanism is shared. The existing unknown-plugin and competing-theme checks remain; they must not be bypassed to claim compatibility.
+
+Both installers compiled within Windows Sandbox. The target preflight test was red before implementation, then passed all nine checks including the actual guest registry. A disposable folder with a space in its name used a copied guest Steam executable and synthetic configuration. All nine round-trip checks passed: install, exact repeat, uninstall, existing plugin and unknown field preservation, and refusing unknown plugins/competing themes with no write. The generic candidate then successfully updated the actual guest installation via explicit `C:\SteamLab`; installed v0.0.9 package hash matched, and a fresh cold start again initialized native keyboard hints for zero controllers (this time source 1, index -1). No production files were modified. Automatic GUI selection, signed packaging, prerequisite bootstrap, coexistence and physical controller tests remain release gates.
+
 ## Release gates
 
 - Actual Xbox, PlayStation and other controllers, mixed input and Steam Input overlays. No matching physical gamepad reported in guest inventory.

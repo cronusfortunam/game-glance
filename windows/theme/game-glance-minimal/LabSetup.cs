@@ -1,4 +1,5 @@
-// Unofficial laboratory installer. Windows Sandbox only, no elevation or network.
+// Unofficial Windows installer candidate. The default build is Sandbox-only;
+// GENERAL_INSTALLER uses an explicitly resolved Steam installation. No elevation or network.
 using System;
 using System.IO;
 using System.Linq;
@@ -13,12 +14,18 @@ using Map = System.Collections.Generic.Dictionary<string,object>;
 class LabSetup {
     const string Id = "com.cronusfortunam.game-glance-windows";
     const string Theme = "game-glance-minimal";
-    const string Root = @"C:\SteamLab\millennium";
+    static string SteamRoot, Root, Config, Receipt, Journal;
     static readonly string[] Names = { "plugin.star", "skin.json", "bigpicture.custom.css", "menu-views.js" };
-    static readonly string[] Files = Names.Select((n,i) => Path.Combine(Root,
-        i == 0 ? @"plugins\" + Id + ".star" : @"themes\" + Theme + "\\" + n)).ToArray();
-    static readonly string Config = Path.Combine(Root, @"config\config.json");
-    static readonly string Receipt = Path.Combine(Root, "game-glance-lab.json");
+    static string[] Files, Paths;
+    static void SetTarget(string root) {
+        SteamRoot=root;
+        Root=Path.Combine(root,"millennium");
+        Files=Names.Select((n,i)=>Path.Combine(Root,i==0?Path.Combine("plugins",Id+".star"):Path.Combine("themes",Theme,n))).ToArray();
+        Config=Path.Combine(Root,@"config\config.json");
+        Receipt=Path.Combine(Root,"game-glance-lab.json");
+        Journal=Path.Combine(Root,"game-glance.pending");
+        Paths=Files.Concat(new[]{Receipt,Config}).ToArray();
+    }
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
 
     static void Check(bool ok, string why) { if (!ok) throw new InvalidOperationException(why); }
@@ -46,8 +53,6 @@ class LabSetup {
         foreach (string p in new[]{"steam","steamwebhelper"})
             Check(Process.GetProcessesByName(p).Length == 0, "Exit Steam before continuing.");
     }
-    static readonly string Journal = Path.Combine(Root, "game-glance.pending");
-    static readonly string[] Paths = Files.Concat(new[]{Receipt, Config}).ToArray();
     static string Digest(byte[] bytes) { return bytes == null ? "-" : Hash(bytes); }
     static byte[] Read(string path) {
         if (Directory.Exists(path)) throw new IOException("Unexpected directory: " + path);
@@ -162,12 +167,39 @@ class LabSetup {
     [STAThread] static int Main(string[] args) {
         bool ui = args.Length == 0;
         try {
+#if GENERAL_INSTALLER
+            string explicitRoot=null;
+            if(args.Length==3 && args[1]=="--steam-root"){
+                explicitRoot=args[2];
+                args=new[]{args[0]};
+            }
+            if(!ui) Check(args.SequenceEqual(new[]{"install"})||args.SequenceEqual(new[]{"remove"})||
+                args.SequenceEqual(new[]{"recover"}),"Expected install, remove or recover [--steam-root folder].");
+            if(ui){
+                try { SetTarget(InstallTarget.Resolve(null,InstallTarget.Discover())); }
+                catch(InvalidOperationException) {
+                    using(var folders=new FolderBrowserDialog()){
+                        folders.Description="Select the Steam installation containing Millennium and Plugins Hub.";
+                        folders.ShowNewFolderButton=false;
+                        if(folders.ShowDialog()!=DialogResult.OK)return 0;
+                        SetTarget(InstallTarget.Resolve(folders.SelectedPath,null));
+                    }
+                }
+            } else SetTarget(InstallTarget.Resolve(explicitRoot,InstallTarget.Discover()));
+#else
             Check(Environment.UserName == "WDAGUtilityAccount" && File.Exists(@"C:\SteamLab\steam.exe"),
                 "This build runs only in the Windows Sandbox lab.");
+            SetTarget(@"C:\SteamLab");
+#endif
             bool undo = args.SequenceEqual(new[]{"remove"});
             if (ui) {
-                var choice = MessageBox.Show("Yes = install or update Game Glance and its theme\nNo = remove both\nCancel = leave Steam unchanged",
-                    "Game Glance | Windows Sandbox", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
+#if GENERAL_INSTALLER
+                string title = "Game Glance | Windows setup";
+#else
+                string title = "Game Glance | Windows Sandbox";
+#endif
+                var choice = MessageBox.Show("Steam folder: "+SteamRoot+"\n\nYes = install or update Game Glance and its theme\nNo = remove both\nCancel = leave Steam unchanged",
+                    title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
                 if (choice == DialogResult.Cancel) return 0;
                 undo = choice == DialogResult.No;
             } else Check(undo || args.SequenceEqual(new[]{"install"}) || args.SequenceEqual(new[]{"recover"}), "Expected install or remove.");
@@ -182,7 +214,7 @@ class LabSetup {
                 }
                 Apply(undo);
             }
-            if (ui) Process.Start(@"C:\SteamLab\steam.exe", "-bigpicture");
+            if (ui) Process.Start(Path.Combine(SteamRoot,"steam.exe"), "-bigpicture");
             Console.WriteLine(undo ? "Removed" : "Installed");
             return 0;
         } catch(Exception e) {
