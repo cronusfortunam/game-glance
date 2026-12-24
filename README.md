@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/cronusfortunam/game-glance/releases/download/windows-v0.1.0/GameGlance-Windows-0.1.0.zip"><strong>Download Windows 0.1.0</strong></a> ·
   <a href="https://github.com/michpalm/game-glance">Original project</a> ·
   <a href="https://github.com/cronusfortunam/game-glance/tree/windows-millennium-lab">Windows development</a> ·
   <a href="https://github.com/cronusfortunam/game-glance/actions">Builds &amp; tests</a> ·
@@ -17,12 +18,12 @@ This is an **unofficial community fork**, adapting [Michael Palma's original Gam
 
 | Windows 11 | SteamOS / Linux |
 | :--- | :--- |
-| **Millennium edition** · Release candidate, not stable yet | **Decky edition** · Original upstream project |
+| **Millennium edition** · Windows 0.1.0 | **Decky edition** · Original upstream project |
 | Opens inside Steam Big Picture, with its native library and controls. | Developed for Steam Game Mode with Decky Loader. |
-| [Windows project & installation details](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/README.md) | [Install the original Game Glance](https://github.com/michpalm/game-glance#install) |
+| [Download Windows 0.1.0](https://github.com/cronusfortunam/game-glance/releases/tag/windows-v0.1.0) | [Install the original Game Glance](https://github.com/michpalm/game-glance#install) |
 | [Current verification](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/SANDBOX.md) | [Latest upstream release](https://github.com/michpalm/game-glance/releases/latest) |
 
-> **Windows status:** the automated Windows build and installer tests pass, and the release-format package has rendered in real Steam on Windows 11. A real Windows 4K/120 Hz SDR desktop layout has been verified at 300% scaling, including the Home and Game Info pages and left menu. A live native-HDR game switched Windows from SDR to HDR at 4K/120 Hz, and a linked external test game launched, showed Resume while running, and returned to Play on exit with and without Game Glance. Physical HDR panel appearance and elevated third-party launchers remain unverified. A stable Windows download has not been published. The Decky ZIP is not a Windows installer.
+> **Windows status:** the automated Windows build and installer tests pass, and the release-format package has rendered in real Steam on Windows 11. A real Windows 4K/120 Hz SDR desktop layout has been verified at 300% scaling, including the Home and Game Info pages and left menu. A live native-HDR game switched Windows from SDR to HDR at 4K/120 Hz, and a linked external test game launched, showed Resume while running, and returned to Play on exit with and without Game Glance. Physical HDR panel appearance and elevated third-party launchers remain unverified. The first Windows release is available for the tested configuration (Windows 11, Steam build 1797911173, Millennium 3.8.0 and Plugins Hub). It does not certify every game launcher, controller or Steam build. The Decky ZIP is not a Windows installer.
 
 ## See it in action
 
@@ -52,7 +53,11 @@ For the original SteamOS/Linux experience, see the [upstream demos and feature d
 
 Steam desktop client on Windows 11, [Millennium](https://github.com/SteamClientHomebrew/Millennium) (tested with 3.8.0), and Plugins Hub.
 
-The Windows package is still a release candidate. Follow the [technical installation guide](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/README.md) and [verification checklist](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/SANDBOX.md) if you are testing it. The [automated candidate build](https://github.com/cronusfortunam/game-glance/actions/runs/51596404621) is available to signed-in GitHub users while its artifact is retained; the archive and both included binary checksums have been independently verified. It is unsigned and intended for testing.
+1. [Download the Windows 0.1.0 ZIP](https://github.com/cronusfortunam/game-glance/releases/download/windows-v0.1.0/GameGlance-Windows-0.1.0.zip).
+2. Exit Steam completely, including its notification-area icon.
+3. Extract the ZIP and run `GameGlance-Windows-Setup.exe`. Choose **Yes** to install or **No** to uninstall.
+
+The installer is unsigned. See the [release notes and SHA-256 checksum](https://github.com/cronusfortunam/game-glance/releases/tag/windows-v0.1.0), [quick start](https://github.com/cronusfortunam/game-glance/blob/windows-v0.1.0/windows/WINDOWS-QUICKSTART.md) and [verification report](https://github.com/cronusfortunam/game-glance/blob/windows-v0.1.0/windows/millennium/SANDBOX.md). The public ZIP has been downloaded and checked against its published SHA-256.
 
 Once installed, open Steam Big Picture, then **Quick Access → Plugins → Game Glance → Game Glance settings**. On a keyboard, F2 opens Quick Access. Exit Steam fully via the notification-area icon before running setup. The Windows installer does not install Millennium itself.
 
