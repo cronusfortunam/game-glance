@@ -70,8 +70,7 @@ export default SDK.definePlugin(() => {
     function Content() {
         const label=React.useSyncExternalStore(fn=>{listeners.add(fn);return ()=>listeners.delete(fn);},()=>status);
         if (!SDK.Field || !SDK.DialogButton) return <p>Game Glance: native settings controls unavailable.</p>;
-        return <><SDK.Field label="Game Glance for Windows (experimental)" description={label}/>
-            <InlineSettingsPanel Page={settingsPage} Button={SDK.DialogButton}/></>;
+        return <>{settingsPage ? null : <SDK.Field label={label}/>}<InlineSettingsPanel Page={settingsPage} Button={SDK.DialogButton}/></>;
     }
     const modeHandle=SteamClient.UI.RegisterForUIModeChanged(next=>{
         if(mode!==next){cleanup();mode=next;account=undefined;}

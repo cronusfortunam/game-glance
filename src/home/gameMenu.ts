@@ -1,5 +1,5 @@
 import { showContextMenu } from '@decky/ui';
-import { findSteamExport, findSteamModuleExportsOnly as findModule, lookupPath } from '../steam/lookup';
+import { findSteamExport, findSteamModuleExportsOnly as findModule } from '../steam/lookup';
 import { betaMenuModule } from '../steam/betaLookups';
 import { ComponentType, createElement, ReactElement } from 'react';
 import { LOG_PREFIX } from '../constants';
@@ -52,12 +52,14 @@ export function buildGameMenu(mod: MenuModule | null, overview: unknown, ownerWi
 }
 
 /** Steam's app-action module (menu component and options), looked up once on success; a miss is retried at most once a minute. */
-export const findMenuModule = memoLookup<MenuModule>('game menu', () => {
-    const mod = findModule((m: any) => m && typeof m.uU === 'function' && typeof m.zq === 'function' && typeof m.AH === 'function');
+export function resolveMenuModule(find: typeof findModule, findExport: typeof findSteamExport): MenuModule | null {
+    const mod = find((m: any) => m && typeof m.uU === 'function' && typeof m.zq === 'function' && typeof m.AH === 'function');
     if (mod) return { uU: mod.uU, zq: mod.zq };
-    // Steam's beta: the same pieces, recognised by their code (spec 2026-11-24-steam-beta-compat).
-    return lookupPath() === 'scopes' ? betaMenuModule(findSteamExport) as MenuModule | null : null;
-});
+    // Vite-aware hosts such as Millennium expose individual exports without
+    // Decky's DFL scope API. The strict existing code filters work for both.
+    return betaMenuModule(findExport) as MenuModule | null;
+}
+export const findMenuModule = memoLookup<MenuModule>('game menu',()=>resolveMenuModule(findModule,findSteamExport));
 
 type Globals = {
     appStore?: { GetAppOverviewByAppID?(appId: number): unknown };
@@ -72,7 +74,7 @@ export function openGameMenu(appId: number, anchor: HTMLElement | null | undefin
     try {
         if (!anchor || typeof showContextMenu !== 'function') return false;
         const g = globalThis as unknown as Globals;
-        const ownerWindow = g.SteamUIStore?.GetFocusedWindowInstance?.()?.BrowserWindow ?? anchor.ownerDocument?.defaultView ?? undefined;
+        const ownerWindow = anchor.ownerDocument?.defaultView ?? g.SteamUIStore?.GetFocusedWindowInstance?.()?.BrowserWindow ?? undefined;
         const call = buildGameMenu(findMenuModule(), g.appStore?.GetAppOverviewByAppID?.(appId), ownerWindow);
         if (!call) return false;
         showContextMenu(call.element, anchor, call.options);

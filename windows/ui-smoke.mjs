@@ -19,7 +19,7 @@ function Focusable({children,className,onCancel}) {
     return h('div',{className},children);
 }
 function DialogButton({children,onClick,disabled,...props}) {
-    return h('button',{'aria-pressed':props['aria-pressed'],'data-gg-focus':props['data-gg-focus'],onClick,disabled},children);
+    return h('button',{'aria-label':props['aria-label'],'aria-pressed':props['aria-pressed'],'data-gg-focus':props['data-gg-focus'],onClick,disabled},children);
 }
 function ToggleField({checked,label,onChange}) {
     return h('button',{onClick:()=>onChange(!checked)},label);
@@ -48,6 +48,10 @@ for (const cycle of cycles) {
     const root=createRoot(main);
     await act(async()=>root.render(h(Page,{close(){closed=true;}})));
     assert.equal(main.querySelector('.gg-menu-panel button')?.getAttribute('data-gg-focus'),'gg:back','Back is the first control in the settings panel');
+    const backButton=main.querySelector('[data-gg-focus="gg:back"]');
+    assert.equal(backButton.getAttribute('aria-label'),'Back');
+    assert.equal(backButton.textContent.trim(),'');
+    assert.ok(backButton.querySelector('svg'));
     await click('gg:card:personalize');
     assert.ok(main.textContent.includes('Cover shape'));
     if (!cycle) await click('gg:personalize:coverShape:square');

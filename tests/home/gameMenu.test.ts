@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildGameMenu, MenuModule } from '../../src/home/gameMenu';
+import { buildGameMenu, MenuModule, resolveMenuModule } from '../../src/home/gameMenu';
 
 const Menu = () => null;
 const mod = (over: Partial<MenuModule> = {}): MenuModule => ({
@@ -43,4 +43,14 @@ describe('buildGameMenu', () => {
         expect(buildGameMenu(mod({ zq: () => { throw new Error('x'); } }), { appid: 1 }, 'win')).toBeNull();
         warn.mockRestore();
     });
+});
+
+// Vite host exposes individual functions via Millennium's export registry,
+// even though it doesn't expose Decky's DFL scope API.
+it('resolves the native app actions menu using individual exports after a module miss', () => {
+    const menu = new Function('e','return Y.jsx(AG,{navigator:t,instance:n,...e})');
+    const position = new Function('return{bFitToWindow:!0,strClassName:Ca}');
+    const values=[menu,position];
+    expect(resolveMenuModule(()=>undefined,filter=>values.find(filter))).toEqual({uU:menu,zq:position});
+    expect(resolveMenuModule(()=>undefined,filter=>[menu].find(filter))).toBeNull();
 });

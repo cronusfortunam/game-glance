@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Focusable } from '@decky/ui';
+import { LuArrowLeft } from 'react-icons/lu';
 import { settings, useSettings } from '../src/data/settings';
 import { CATEGORY_LABELS } from '../src/data/settingsCategories';
 import { RECENT_ROW, steamHomeCollections } from '../src/home/collections';
@@ -65,7 +66,7 @@ export function Settings({close}: {close():void}) {
             event.stopPropagation(); event.preventDefault(); back();
         }}>
             <Focusable key={top} className="gg-menu-panel" flow-children="column">
-                <div className="gg-settings-back-row"><MenuAction id="gg:back" onAction={back}>‹ Back</MenuAction></div>
+                <div className="gg-settings-back-row"><MenuAction id="gg:back" ariaLabel="Back" onAction={back}><LuArrowLeft aria-hidden="true" size={18}/></MenuAction></div>
                 {slot !== null ? <GameInfoPicker {...props} slot={slot}/> :
                 top === HOME_ROW_VIEW ? <HomeRowPicker {...props}/> :
                 top === categoryView('home') ? <HomePage {...props}/> :
