@@ -4,9 +4,10 @@ import {runInNewContext} from 'node:vm';
 import {parseHTML} from 'linkedom';
 const script=readFileSync(new URL('./theme/game-glance-minimal/menu-views.js',import.meta.url),'utf8');
 
-function fixture(valid=true){
+function fixture(valid=true, cssLoaderActive=false){
     const {window,document}=parseHTML('<html><head><link rel="stylesheet" href="/game-glance-minimal/bigpicture.custom.css"></head><body><main class="BasicUI GamepadMode"><div id="Footer"><div><div id="menu"><span><svg></svg></span><span>MENÚ</span></div><div id="spacer"></div><div id="select"><span><svg></svg></span><span>SELECCIONAR</span></div></div></div></main></body></html>');
     const footer=document.getElementById('Footer')!;
+    if(cssLoaderActive){const style=document.createElement('style');style.className='css-loader-style';document.head.appendChild(style);}
     if(!valid)document.getElementById('select')!.firstElementChild!.remove();
     let callback:()=>void=()=>{};
     class Observer { constructor(fn:()=>void){callback=fn;} observe(){} disconnect(){} }
@@ -24,6 +25,10 @@ describe('Windows companion footer',()=>{
         expect(document.getElementById('select')!.querySelector('svg')).not.toBeNull();
         expect(document.getElementById('spacer')!.getAttribute('data-ggw-footer-spacer')).toBe('true');
         window.dispatchEvent(new window.Event('pagehide'));
+        expect(footer.hasAttribute('data-ggw-footer')).toBe(false);
+    });
+    it('leaves the native footer unmarked while a CSS Loader theme styles Big Picture',()=>{
+        const {footer}=fixture(true,true);
         expect(footer.hasAttribute('data-ggw-footer')).toBe(false);
     });
     it('leaves unfamiliar native layouts unchanged',()=>{
@@ -46,4 +51,10 @@ it('preserves the original left/right legend geometry without a surrounding caps
     expect(rule).toMatch(/backdrop-filter:\s*none\s*!important/);
     expect(rule).not.toMatch(/\b(?:width|flex|margin-inline|padding-inline|justify-content|align-items|gap)\s*:/);
     expect(css).not.toMatch(/\[data-ggw-footer-spacer="true"\]\s*\{[^}]*display:\s*none/);
+});
+
+// Scope the entire static sheet as well as dynamic hooks, including native header rules.
+it('yields the companion stylesheet when a CSS Loader theme is active',()=>{
+    const css=readFileSync(new URL('./theme/game-glance-minimal/bigpicture.custom.css',import.meta.url),'utf8');
+    expect(css).toMatch(/@scope\s*\(:root:not\(:has\(style\.css-loader-style\)\)\)\s*\{/);
 });

@@ -11,6 +11,7 @@ import { initializeKeyboardHints } from './initialInput';
 import { FaGamepad } from 'react-icons/fa';
 
 export default SDK.definePlugin(() => {
+    console.info('[Game Glance Lab] frontend entry');
     let dispose: (()=>void) | undefined;
     let settingsPage: React.ComponentType<{close():void}> | undefined;
     let ended = false, mode = -1, account: string|undefined, busy = false, revision=0;
@@ -22,10 +23,11 @@ export default SDK.definePlugin(() => {
         // breadcrumbs belong to the actual Big Picture browser document.
         try {
             const doc=SDK.Router?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document;
-            return doc?.documentElement.getAttribute('data-millennium-plugin') ?? null;
-        } catch {return null;}
+            return {ids:doc?.documentElement.getAttribute('data-millennium-plugin') ?? null,
+                cssLoaderStyles:doc ? !!doc.querySelector('style.css-loader-style') : undefined};
+        } catch {return {ids:null,cssLoaderStyles:undefined};}
     };
-    const safe=()=>!ended && mode===GAMEPAD && !!account && cleanInventory(inventory());
+    const safe=()=>{const inv=inventory();return !ended && mode===GAMEPAD && !!account && cleanInventory(inv.ids,inv.cssLoaderStyles);};
     const router = createRouteHost(SDK.routerHook as any,safe);
     const cleanup=()=>{
         ++revision;

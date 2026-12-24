@@ -1,4 +1,6 @@
 /* Windows Big Picture only. Keep Steam's native geometry, hit targets and glyphs. */
+/* Yield the complete companion chrome to an active CSS Loader theme. */
+@scope (:root:not(:has(style.css-loader-style))) {
 .GamepadMode {
   --ggw-panel: #0c1016;
   --ggw-line: #ffffff19;
@@ -187,4 +189,5 @@
 }
 #Footer [data-ggw-footer-group="true"]:is(.gpfocus,:focus-visible,:hover) {
   background: rgba(255,255,255,.10) !important;
+}
 }

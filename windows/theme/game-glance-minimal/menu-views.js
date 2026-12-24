@@ -3,6 +3,7 @@
 (() => {
   const anchors = '.mV0XPo884B8-, .vAH3wKorak0-';
   const selector = 'link[rel="stylesheet"][href*="/game-glance-minimal/"][href*="bigpicture.custom.css"]';
+  const cssLoaderTheme = 'style.css-loader-style';
   const owned = new Map();
   let timer, attempts = 0;
   let footerMarks = new Map();
@@ -54,7 +55,7 @@
 
   function sync() {
     timer = undefined;
-    const source = document.querySelector(selector);
+    const source = document.querySelector(cssLoaderTheme) ? null : document.querySelector(selector);
     syncFooter(source);
     const active = new Set();
     let pending = false;
@@ -87,7 +88,7 @@
     for (const record of records) for (const list of [record.addedNodes, record.removedNodes]) {
       for (const node of list) {
         if (node.nodeType !== 1) continue;
-        const target = anchors + ', ' + selector + ', #Footer';
+        const target = anchors + ', ' + selector + ', #Footer, ' + cssLoaderTheme;
         if (!node.matches(target) && (!node.childElementCount || !node.querySelector(target))) continue;
         attempts = 0;
         if (timer === undefined) timer = setTimeout(sync, 0);
