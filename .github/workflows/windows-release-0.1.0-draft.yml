@@ -1,0 +1,102 @@
+name: Prepare Windows 0.1.0 draft release
+
+on:
+  push:
+    branches: [windows-release-0.1.0-draft]
+    paths: ['.github/workflows/windows-release-0.1.0-draft.yml']
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: windows-release-0.1.0-draft
+  cancel-in-progress: false
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_REPO: cronusfortunam/game-glance
+      SOURCE_SHA: c6d6fa9cb38eb292043883af8ae87e225a231d94
+      RUN_ID: '51598157234'
+      ARTIFACT_ID: '17772608551'
+      ARCHIVE_SHA256: 00c62074d90a5a56c9f8d8a4bc086c5bec64a2ea108cf5b73ce2f69344edf0aa
+      TAG: windows-v0.1.0
+    steps:
+      - name: Verify the successful source build and exact artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$RELEASE_REPO"
+          gh api "repos/$RELEASE_REPO/actions/runs/$RUN_ID" > run.json
+          gh api "repos/$RELEASE_REPO/actions/artifacts/$ARTIFACT_ID" > artifact.json
+          python3 - <<'PY'
+          import json, os
+          r=json.load(open("run.json"))
+          a=json.load(open("artifact.json"))
+          assert r["status"]=="completed" and r["conclusion"]=="success"
+          assert r["head_sha"]==os.environ["SOURCE_SHA"]
+          assert str(a["workflow_run"]["id"])==os.environ["RUN_ID"]
+          assert a["workflow_run"]["head_sha"]==os.environ["SOURCE_SHA"]
+          assert not a["expired"]
+          assert a["digest"]=="sha256:"+os.environ["ARCHIVE_SHA256"]
+          PY
+      - name: Download verified archive and verify embedded checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          archive="release/GameGlance-Windows-0.1.0.zip"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$RELEASE_REPO/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o "$archive"
+          echo "$ARCHIVE_SHA256  $archive" | sha256sum --check
+          python3 - <<'PY'
+          import hashlib, os, pathlib, zipfile
+          archive=pathlib.Path("release/GameGlance-Windows-0.1.0.zip")
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              allowed={"BUILD.txt","GameGlance-Windows-Setup.exe","game-glance-millennium.star","LICENSE","THIRD_PARTY_LICENSES.md","WINDOWS-QUICKSTART.md","WINDOWS-RELEASE-NOTES.md","SHA256SUMS.txt"}
+              allowed.update("notices/"+name for name in (
+                  "fast-levenshtein-3.0.0.txt","fastest-levenshtein-1.0.16.txt","font-awesome-free-5.15.4.txt",
+                  "ionicons-5.5.4.txt","lucide-and-feather.txt","react-icons-5.7.0.txt","simple-icons-cc0.md","tslib-2.8.1.txt"))
+              assert set(z.namelist())==allowed and len(z.namelist())==len(allowed)
+              build=z.read("BUILD.txt").decode("utf-8-sig")
+              assert "Source commit: "+os.environ["SOURCE_SHA"] in build
+              hashes={}
+              for line in z.read("SHA256SUMS.txt").decode("utf-8-sig").splitlines():
+                  digest,name=line.split(None,1)
+                  hashes[name]=digest
+              assert set(hashes)=={"GameGlance-Windows-Setup.exe","game-glance-millennium.star"}
+              for name,digest in hashes.items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==digest
+              pathlib.Path("release/release-notes.md").write_bytes(z.read("WINDOWS-RELEASE-NOTES.md"))
+          pathlib.Path("release/GameGlance-Windows-0.1.0.zip.sha256").write_text(os.environ["ARCHIVE_SHA256"]+"  "+archive.name+"\n")
+          PY
+      - name: Create a draft release (not published)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$RELEASE_REPO" --json isDraft >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            release/GameGlance-Windows-0.1.0.zip \
+            release/GameGlance-Windows-0.1.0.zip.sha256 \
+            --repo "$RELEASE_REPO" --draft --target "$SOURCE_SHA" \
+            --title "Game Glance for Windows 0.1.0" --notes-file release/release-notes.md
+          gh release view "$TAG" --repo "$RELEASE_REPO" --json isDraft,tagName,targetCommitish,assets,url > release-result.json
+          python3 - <<'PY'
+          import json, os
+          r=json.load(open("release-result.json"))
+          assert r["isDraft"] and r["tagName"]==os.environ["TAG"]
+          assert r["targetCommitish"]==os.environ["SOURCE_SHA"]
+          assert {a["name"] for a in r["assets"]}=={"GameGlance-Windows-0.1.0.zip","GameGlance-Windows-0.1.0.zip.sha256"}
+          print("Draft verified:", r["url"])
+          PY
