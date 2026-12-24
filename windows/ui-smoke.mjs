@@ -47,6 +47,7 @@ for (const cycle of cycles) {
         subscribe:()=>()=>{},registerSettings(name,page){Page=page;return ()=>{};}});
     const root=createRoot(main);
     await act(async()=>root.render(h(Page,{close(){closed=true;}})));
+    assert.equal(main.querySelector('.gg-menu-panel button')?.getAttribute('data-gg-focus'),'gg:back','Back is the first control in the settings panel');
     await click('gg:card:personalize');
     assert.ok(main.textContent.includes('Cover shape'));
     if (!cycle) await click('gg:personalize:coverShape:square');

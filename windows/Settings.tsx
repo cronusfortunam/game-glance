@@ -14,7 +14,7 @@ import { menuScale } from '../src/menu/menuScale';
 import { tokenCss } from '../src/styles/tokens';
 
 const css = tokenCss('.gg-menu') + menuStyles + pluginStyles +
-    '.gg-settings.gg-menu-native-host{background:#10141de8}.gg-settings .gg-menu-panel{overflow-y:auto;min-height:0}';
+    '.gg-settings.gg-menu-native-host{background:#10141de8}.gg-settings .gg-menu-panel{overflow-y:auto;min-height:0}.gg-settings .gg-settings-back-row{display:flex;justify-content:flex-start;margin:0 0 12px}.gg-settings .gg-settings-back-row button{min-height:36px;padding:8px 14px}';
 const categories = ['home','game-page','personalize'] as const;
 export function Settings({close}: {close():void}) {
     const s = useSettings();
@@ -44,7 +44,7 @@ export function Settings({close}: {close():void}) {
         const root = container.current;
         if (!root) return;
         const target = Array.from(root.querySelectorAll<HTMLElement>('[data-gg-focus]'))
-            .find(el=>el.dataset.ggFocus === focus.current) ?? root.querySelector<HTMLElement>('button:not(:disabled),.Focusable');
+            .find(el=>el.dataset.ggFocus === focus.current) ?? root.querySelector<HTMLElement>('button:not(:disabled):not([data-gg-focus="gg:back"]),.Focusable');
         focus.current = null;
         target?.focus();
         if (target) takeSteamFocus(target);
@@ -65,6 +65,7 @@ export function Settings({close}: {close():void}) {
             event.stopPropagation(); event.preventDefault(); back();
         }}>
             <Focusable key={top} className="gg-menu-panel" flow-children="column">
+                <div className="gg-settings-back-row"><MenuAction id="gg:back" onAction={back}>‹ Back</MenuAction></div>
                 {slot !== null ? <GameInfoPicker {...props} slot={slot}/> :
                 top === HOME_ROW_VIEW ? <HomeRowPicker {...props}/> :
                 top === categoryView('home') ? <HomePage {...props}/> :
@@ -79,7 +80,6 @@ export function Settings({close}: {close():void}) {
                     <p className="gg-plugin-note">Library, downloads and other pages use Steam’s native interface.</p>
                 </>}
                 {error && <p role="alert">{error}</p>}
-                <MenuAction id="gg:back" onAction={back}>Back</MenuAction>
             </Focusable>
         </Focusable>
     </div>;

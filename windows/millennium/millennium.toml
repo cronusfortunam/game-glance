@@ -1,7 +1,7 @@
 [plugin]
 id = "com.cronusfortunam.game-glance-windows"
 name = "Game Glance for Windows (Lab)"
-version = "0.0.3"
+version = "0.0.4"
 author = "Game Glance contributors; Windows lab by Cronus Fort(e)"
 description = "Experimental Millennium adapter, not an official release."
 
