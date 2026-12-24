@@ -162,3 +162,41 @@
   font-weight: 700;
   text-shadow: 0 1px 2px #0009;
 }
+
+/* The upstream Game Glance footer is a single centered glass pill.
+   Its native controls keep the device's own glyphs and hit targets. */
+#Footer[data-ggw-footer="true"] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  backdrop-filter: none !important;
+}
+#Footer > [data-ggw-footer-row="true"] {
+  box-sizing: border-box;
+  width: fit-content !important;
+  flex: 0 0 auto !important;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 8px;
+  justify-content: center !important;
+  align-items: center;
+  gap: 0;
+  border-radius: 20px;
+  border: 1px solid rgba(182,199,224,.36);
+  background: rgba(12,16,22,.72);
+  backdrop-filter: blur(16px);
+}
+#Footer [data-ggw-footer-spacer="true"] { display: none; }
+#Footer [data-ggw-footer-group="true"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px;
+  background: transparent !important;
+  border-radius: 10px;
+  min-height: 0;
+  white-space: nowrap;
+}
+#Footer [data-ggw-footer-group="true"]:is(.gpfocus,:focus-visible,:hover) {
+  background: rgba(255,255,255,.10) !important;
+}
