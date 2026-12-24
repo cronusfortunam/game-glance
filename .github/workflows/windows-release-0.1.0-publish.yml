@@ -1,0 +1,74 @@
+name: Publish approved Windows 0.1.0 release
+
+on:
+  push:
+    branches: [windows-release-0.1.0-draft]
+    paths: ['.github/workflows/windows-release-0.1.0-publish.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-0.1.0-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_REPO: cronusfortunam/game-glance
+      RELEASE_ID: '496178727'
+      SOURCE_SHA: c6d6fa9cb38eb292043883af8ae87e225a231d94
+      TAG: windows-v0.1.0
+      ARCHIVE_SHA256: 00c62074d90a5a56c9f8d8a4bc086c5bec64a2ea108cf5b73ce2f69344edf0aa
+      CHECKSUM_SHA256: ea99cd9ce7a855645748a184c6dfbbbce33e2a81bde0948645c322d765b84631
+    steps:
+      - name: Validate approved draft and publish without changing assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$RELEASE_REPO"
+          gh api "repos/$RELEASE_REPO/releases/$RELEASE_ID" > before.json
+          python3 - <<'PY'
+          import json, os
+          r=json.load(open("before.json"))
+          assert str(r["id"])==os.environ["RELEASE_ID"]
+          assert r["tag_name"]==os.environ["TAG"]
+          assert r["target_commitish"]==os.environ["SOURCE_SHA"]
+          assert not r["prerelease"]
+          assets={a["name"]:a for a in r["assets"]}
+          assert set(assets)=={"GameGlance-Windows-0.1.0.zip","GameGlance-Windows-0.1.0.zip.sha256"}
+          assert assets["GameGlance-Windows-0.1.0.zip"]["digest"]=="sha256:"+os.environ["ARCHIVE_SHA256"]
+          assert assets["GameGlance-Windows-0.1.0.zip"]["size"]==675726
+          assert assets["GameGlance-Windows-0.1.0.zip.sha256"]["digest"]=="sha256:"+os.environ["CHECKSUM_SHA256"]
+          assert "Supported test scope" in r["body"] and "Known limitations" in r["body"]
+          print("Exact approved release and assets verified")
+          PY
+          if python3 -c 'import json,sys; sys.exit(0 if json.load(open("before.json"))["draft"] else 1)'; then
+            gh api --method PATCH "repos/$RELEASE_REPO/releases/$RELEASE_ID" -F draft=false -f make_latest=true > after.json
+          else
+            cp before.json after.json
+          fi
+          python3 - <<'PY'
+          import json,os
+          b=json.load(open("before.json"))
+          r=json.load(open("after.json"))
+          assert r["id"]==b["id"] and not r["draft"] and not r["prerelease"]
+          assert r["tag_name"]==b["tag_name"] and r["target_commitish"]==b["target_commitish"]
+          assert r["body"]==b["body"]
+          assert {a["name"]:a["digest"] for a in r["assets"]}=={a["name"]:a["digest"] for a in b["assets"]}
+          assert r["published_at"]
+          print("Published:", r["html_url"])
+          PY
+          gh api "repos/$RELEASE_REPO/git/ref/tags/$TAG" --jq '.object' > tag.json
+          python3 - <<'PY'
+          import json,os,subprocess
+          o=json.load(open("tag.json"))
+          if o["type"]=="tag":
+              data=subprocess.check_output(["gh","api","repos/"+os.environ["RELEASE_REPO"]+"/git/tags/"+o["sha"]],text=True)
+              o=json.loads(data)["object"]
+          assert o["type"]=="commit" and o["sha"]==os.environ["SOURCE_SHA"]
+          print("Published tag points to verified source")
+          PY
