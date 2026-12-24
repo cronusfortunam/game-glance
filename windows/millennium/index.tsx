@@ -7,6 +7,7 @@ import { createAdapter } from '../../dist/windows-lab.mjs';
 import { createRouteHost, GAMEPAD } from './router';
 import { cleanInventory, steamId64 } from './session';
 import { InlineSettingsPanel } from './InlineSettingsPanel';
+import { initializeKeyboardHints } from './initialInput';
 import { FaGamepad } from 'react-icons/fa';
 
 export default SDK.definePlugin(() => {
@@ -62,6 +63,21 @@ export default SDK.definePlugin(() => {
             if (ended || revision!==currentRevision || !safe()) {stop(); return;}
             dispose=stop; setStatus('Game Glance route hooks registered');
             console.info('[Game Glance Lab] GamePad hooks registered');
+            // Big Picture itself defaults to controller glyphs even with no pad.
+            // Prefer a confirmed empty native controller list, once per session.
+            try {
+                const shared=globalThis as any;
+                const view=SDK.Router?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow as any;
+                const nav=[SDK.Router?.NavigationManager,shared.SteamUIStore?.NavigationManager,view?.FocusNavController,shared.FocusNavController,window?.FocusNavController]
+                    .find(value=>typeof value?.OnNavigationTypeChange==='function' && value?.NavigationSource);
+                const isStore=(value:any)=>typeof value?.DoControllerListQuery==='function' &&
+                    typeof value?.GetControllers==='function' && typeof value?.GetControllerTypeString==='function';
+                const store=[shared.ControllerStore,view?.ControllerStore,(window as any)?.ControllerStore].find(isStore) ??
+                    SDK.findModuleExport?.(isStore);
+                console.info('[Game Glance Lab] Input resolver nav='+!!nav+', controllerStore='+!!store);
+                if (await initializeKeyboardHints(nav,store,()=>!ended&&revision===currentRevision&&safe(),reason=>console.info('[Game Glance Lab] Input '+reason)))
+                    console.info('[Game Glance Lab] Native keyboard hints initialized (no controllers)');
+            } catch { console.warn('[Game Glance Lab] Input resolver unavailable; retaining Steam mode'); }
         } catch(e) {
             cleanup(); setStatus('Unavailable; native Steam retained');
             console.warn('[Game Glance Lab] Host unavailable',e);
