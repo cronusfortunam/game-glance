@@ -2,7 +2,7 @@
 
 Unofficial Windows adaptation of [Game Glance](https://github.com/michpalm/game-glance) by Michael Palma and contributors. The upstream MIT license and credits remain in place.
 
-**Windows 11 release candidate, not yet a stable release.** Tested on Steam stable 1797911173 and Millennium 3.8.0. The v0.0.9 lab adapter and companion theme include Spotlight Home, Game Info, native header/menu/footer styling and actual Xbox input validation. The verified combination includes Plugins Hub 1.2, CSS Loader 1.3, the locally patched NativeGameLink 5.0.0, and the optional power-menu extension. Unknown plugins remain blocked. See [current test results and remaining release gates](./SANDBOX.md). No downloadable release is published yet.
+**Windows 11 release candidate, not yet a stable release.** Tested on Steam stable 1797911173 and Millennium 3.8.0. The v0.0.9 lab adapter and companion theme include Spotlight Home, Game Info, native header/menu/footer styling and actual Xbox input validation. The verified combination includes Plugins Hub 1.2, CSS Loader 1.3, the locally patched NativeGameLink 5.0.0, and the optional power-menu extension. Unknown plugins remain blocked. See [current test results and remaining release gates](./SANDBOX.md). No stable release is published yet. A signed-in GitHub user can download the unsigned test artifact from the [successful candidate build](https://github.com/cronusfortunam/game-glance/actions/runs/51578517992) while it is retained.
 
 The combined installer targets an existing Steam/Millennium installation with Plugins Hub. Close Steam fully (Steam → Exit, or exit from its notification-area icon). Run setup and choose **Yes** to install or update both parts, **No** to remove them, or **Cancel** to leave Steam unchanged. An already-selected Millennium skin requires a separate explicit switch confirmation; its files/settings remain unchanged, and removal restores the previous selection if still appropriate. This changes the selected Millennium skin while installed, including its desktop appearance. CSS Loader can remain installed: active Big Picture style sheets take priority and Game Glance yields. Float 1.2.0 and Game Glance can switch in place in Home and Game Info. There is no need to uninstall CSS Loader.
 
@@ -23,7 +23,7 @@ cd windows/millennium
 starlight pack
 ```
 
-Source-only lab branch; no binary release. Current automated verification: 4,217 upstream tests and 33 Windows adapter tests pass; the actual Windows installer round-trip has 21 passing checks. Starlight produces an unsigned development package. See SANDBOX.md for the current physical and integration evidence and release gates.
+No public tagged Windows release yet. Current automated verification: 4,217 upstream tests and 33 Windows adapter tests pass; the actual Windows installer round-trip has 21 passing checks. Starlight produces an unsigned package; the release-format build was also installed, rendered, and removed in the actual Windows guest. See SANDBOX.md for the current physical and integration evidence and release gates.
 
 ## Real Windows Sandbox results — 24 December 2026
 
