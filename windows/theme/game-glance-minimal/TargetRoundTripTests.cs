@@ -20,7 +20,14 @@ class TargetRoundTripTests {
         File.WriteAllText(path,Json.Serialize(c));
     }
     static int Main(string[] args){
-        if(Environment.UserName!="WDAGUtilityAccount"||args.Length!=1)return 3;
+        bool guest=Environment.UserName=="WDAGUtilityAccount"&&args.Length==1;
+        string fixtureExe=@"C:\SteamLab\steam.exe";
+        if(!guest){
+            string runner=Environment.GetEnvironmentVariable("RUNNER_TEMP");
+            if(args.Length!=3||args[1]!="--ci-fixture"||Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"||String.IsNullOrWhiteSpace(runner))return 3;
+            fixtureExe=Path.GetFullPath(args[2]);
+            if(!fixtureExe.StartsWith(Path.GetFullPath(runner).TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase)||!File.Exists(fixtureExe))return 3;
+        }
         string folder=Path.Combine(Path.GetTempPath(),"GameGlanceRoundTrip-"+Guid.NewGuid().ToString("N"));
         string root=Path.Combine(folder,"Steam custom path");
         string m=Path.Combine(root,"millennium");
@@ -33,7 +40,7 @@ class TargetRoundTripTests {
         Directory.CreateDirectory(root);
         try{
             Directory.CreateDirectory(Path.Combine(m,"config"));Directory.CreateDirectory(Path.Combine(m,"plugins"));
-            File.Copy(@"C:\SteamLab\steam.exe",Path.Combine(root,"steam.exe"));
+            File.Copy(fixtureExe,Path.Combine(root,"steam.exe"));
             File.WriteAllText(Path.Combine(m,@"plugins\plugins-hub.star"),"fixture");
             Config(cfg,"default",standard);
             Check(Run(args[0],"install",root)==0,"install to non-default directory");

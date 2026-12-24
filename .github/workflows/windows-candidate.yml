@@ -1,0 +1,91 @@
+name: Windows candidate
+
+on:
+  push:
+    branches: [windows-millennium-lab]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: corepack pnpm@10.32.1 install --frozen-lockfile
+      - name: Test Windows adapter
+        run: corepack pnpm@10.32.1 exec vitest run -c windows/vitest.config.ts
+      - name: Test upstream suite
+        run: corepack pnpm@10.32.1 exec vitest run --maxWorkers=2
+      - name: Type-check and build Windows core
+        run: |
+          corepack pnpm@10.32.1 exec tsc -p windows
+          if ($LASTEXITCODE -ne 0) { throw 'Windows typecheck failed' }
+          node windows/build.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Windows core build failed' }
+          node windows/ui-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Settings smoke test failed' }
+      - name: Package unsigned Millennium plugin
+        run: |
+          $toolDir=Join-Path $env:RUNNER_TEMP 'starlight'
+          New-Item -ItemType Directory -Path $toolDir | Out-Null
+          npm pack @steambrew/starlight@1.1.7 --pack-destination $toolDir
+          if ($LASTEXITCODE -ne 0) { throw 'Starlight download failed' }
+          tar.exe -xzf (Join-Path $toolDir 'steambrew-starlight-1.1.7.tgz') -C $toolDir
+          if ($LASTEXITCODE -ne 0) { throw 'Starlight extraction failed' }
+          Push-Location windows/millennium
+          try {
+            & (Join-Path $toolDir 'package\binaries\starlight-win32-x64.exe') pack --release
+            if ($LASTEXITCODE -ne 0) { throw 'Starlight pack failed' }
+          } finally { Pop-Location }
+          if (!(Test-Path 'dist/game-glance-millennium.star')) { throw 'Plugin package missing' }
+      - name: Compile installer and isolated contract fixtures
+        run: |
+          $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $source=(Resolve-Path 'windows/theme/game-glance-minimal').Path
+          $star=(Resolve-Path 'dist/game-glance-millennium.star').Path
+          $out=Join-Path $env:RUNNER_TEMP 'game-glance-contract'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $installer=Join-Path $out 'GameGlance-Windows-Setup.exe'
+          function Invoke-Csc([string[]]$Arguments) {
+            & $csc /nologo @Arguments
+            if ($LASTEXITCODE -ne 0) { throw 'C# compile failed' }
+          }
+          Invoke-Csc @('/target:winexe','/define:GENERAL_INSTALLER',"/out:$installer",'/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll',"/resource:$star,plugin.star", "/resource:$source\skin.json,skin.json", "/resource:$source\bigpicture.custom.css,bigpicture.custom.css", "/resource:$source\menu-views.js,menu-views.js", "$source\LabSetup.cs", "$source\InstallTarget.cs")
+          $fixture=Join-Path $out 'FixtureSteam.exe'
+          $targetTests=Join-Path $out 'InstallTargetTests.exe'
+          $roundTripTests=Join-Path $out 'TargetRoundTripTests.exe'
+          Invoke-Csc @('/target:exe',"/out:$fixture","$source\FixtureSteam.cs")
+          Invoke-Csc @('/target:exe',"/out:$targetTests","$source\InstallTarget.cs","$source\InstallTargetTests.cs")
+          Invoke-Csc @('/target:exe',"/out:$roundTripTests",'/r:System.Web.Extensions.dll',"$source\TargetRoundTripTests.cs")
+          & $targetTests --ci-fixture $fixture
+          if ($LASTEXITCODE -ne 0) { throw 'Installer target fixture failed' }
+          & $roundTripTests $installer --ci-fixture $fixture
+          if ($LASTEXITCODE -ne 0) { throw 'Installer round-trip fixture failed' }
+          $artifact=Join-Path $PWD 'dist\windows-candidate'
+          New-Item -ItemType Directory -Path $artifact -Force | Out-Null
+          Copy-Item $installer,$star -Destination $artifact
+          Copy-Item 'windows/millennium/README.md','LICENSE' -Destination $artifact
+          $files=@('GameGlance-Windows-Setup.exe','game-glance-millennium.star')
+          $checksums=foreach($name in $files){$digest=(Get-FileHash (Join-Path $artifact $name) -Algorithm SHA256).Hash.ToLowerInvariant();"$digest  $name"}
+          $checksums | Set-Content (Join-Path $artifact 'SHA256SUMS.txt') -Encoding utf8
+      - name: Archive candidate (no release is published)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-glance-windows-unsigned-candidate-${{ github.sha }}
+          path: dist/windows-candidate/
+          if-no-files-found: error
+          retention-days: 14
