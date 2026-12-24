@@ -10,12 +10,18 @@
   margin-left: auto;
   left: auto !important;
   right: 16px !important;
-  top: 12px !important;
-  padding: 3px 4px;
+  /* Overlay content starts at 40px. Keep the whole control inside its band. */
+  top: 0 !important;
+  padding: 0 4px;
   border-radius: 24px;
   background: rgba(12,16,22,.68) !important;
   backdrop-filter: blur(16px);
+  clip-path: inset(0 round 24px);
   box-shadow: inset 0 0 0 1px rgba(182,199,224,.4), 0 3px 12px #0003;
+}
+.GamepadMode:has(.gh-root, .gg-hero) .fWRX0yh9hj0-:has(input[type="search"]) {
+  top: 12px !important;
+  padding: 3px 4px;
 }
 .GamepadMode .fWRX0yh9hj0- .xoD0HmS4Uks- {
   flex: 0 0 40px;
@@ -45,9 +51,13 @@
   border-radius: 50%;
   box-shadow: 0 0 0 2px #0c141b;
 }
-.GamepadMode .fWRX0yh9hj0- :is(.gpfocus,:focus-visible) .avatar {
+.GamepadMode .fWRX0yh9hj0- > .Panel:has(.avatarHolder):is(.gpfocus,:focus-visible,:focus-within) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.GamepadMode .fWRX0yh9hj0- :is(.gpfocus,:focus-visible,:focus-within) .avatar {
   outline: 2px solid var(--ggw-focus);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 .GamepadMode .PageListColumn { background: var(--ggw-panel) !important; }
 .GamepadMode .PageListColumn ._2z011FprYp4- { border-radius: 10px; }

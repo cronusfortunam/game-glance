@@ -33,7 +33,10 @@ class LabSetup {
         if (bytes == null) { File.Delete(file); return; }
         string temp = file + "." + Guid.NewGuid().ToString("N");
         try {
-            File.WriteAllBytes(temp, bytes);
+            using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None)) {
+                output.Write(bytes, 0, bytes.Length);
+                output.Flush(true);
+            }
             if (File.Exists(file)) File.Replace(temp, file, null);
             else File.Move(temp, file);
         } finally { File.Delete(temp); }
@@ -43,17 +46,71 @@ class LabSetup {
         foreach (string p in new[]{"steam","steamwebhelper"})
             Check(Process.GetProcessesByName(p).Length == 0, "Exit Steam before continuing.");
     }
+    static readonly string Journal = Path.Combine(Root, "game-glance.pending");
+    static readonly string[] Paths = Files.Concat(new[]{Receipt, Config}).ToArray();
+    static string Digest(byte[] bytes) { return bytes == null ? "-" : Hash(bytes); }
+    static byte[] Read(string path) {
+        if (Directory.Exists(path)) throw new IOException("Unexpected directory: " + path);
+        return File.Exists(path) ? File.ReadAllBytes(path) : null;
+    }
+    static void CheckPaths() {
+        foreach (string file in Paths.Concat(new[]{Journal}))
+            for (string p = file; p != null; p = Path.GetDirectoryName(p))
+                if (Directory.Exists(p) || File.Exists(p))
+                    Check((File.GetAttributes(p) & FileAttributes.ReparsePoint) == 0, "Linked path: " + p);
+    }
+    // Only the known six destinations are writable. No paths come from disk.
+    // The marker is published before the first mutation and removed at commit.
+    static void Begin(byte[][] before, byte[][] after) {
+        var data = new List<string>{"GG1"};
+        for (int i = 0; i < Paths.Length; i++) {
+            data.Add(before[i] == null ? "-" : Convert.ToBase64String(before[i]));
+            data.Add(Digest(after[i]));
+        }
+        byte[] body = System.Text.Encoding.ASCII.GetBytes(String.Join("\n", data));
+        Write(Journal, HashToBytes(body).Concat(body).ToArray());
+    }
+    static byte[] HashToBytes(byte[] body) {
+        using (var h = SHA256.Create()) return h.ComputeHash(body);
+    }
+    static void Recover() {
+        Stopped();
+        CheckPaths();
+        if (!File.Exists(Journal)) return;
+        byte[] raw = File.ReadAllBytes(Journal);
+        byte[] body = raw.Skip(32).ToArray();
+        Check(raw.Take(32).SequenceEqual(HashToBytes(body)), "Damaged recovery data. Stop and review.");
+        var data = System.Text.Encoding.ASCII.GetString(body).Split('\n');
+        Check(data.Length == 1 + 2 * Paths.Length && data[0] == "GG1", "Unknown recovery data.");
+        var old = new byte[Paths.Length][];
+        for (int i = 0; i < Paths.Length; i++) {
+            string item = data[1+2*i];
+            old[i] = item == "-" ? null : Convert.FromBase64String(item);
+            string actual = Digest(Read(Paths[i]));
+            Check(actual == Digest(old[i]) || actual == data[2+2*i],
+                "Changes since interruption. Review before recovery: " + Paths[i]);
+        }
+        string folder = Path.GetDirectoryName(Files[1]);
+        if (old[1] != null) Directory.CreateDirectory(folder);
+        for (int i = Paths.Length-1; i >= 0; --i) {
+            string actual = Digest(Read(Paths[i]));
+            if (actual == Digest(old[i])) continue;
+            Check(actual == data[2+2*i], "Concurrent edit during recovery.");
+            Write(Paths[i], old[i]);
+        }
+        if (old[1] == null && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+            Directory.Delete(folder);
+        File.Delete(Journal);
+    }
     static void Apply(bool undo) {
         Stopped();
         bool installed = File.Exists(Receipt);
         Check(installed || !undo, "No managed installation.");
         string folder = Path.GetDirectoryName(Files[1]);
-        var paths = Files.Concat(new[]{Receipt, Config}).ToArray();
-        foreach (string file in paths) for (string p = file; p != null; p = Path.GetDirectoryName(p))
-            if (Directory.Exists(p) || File.Exists(p))
-                Check((File.GetAttributes(p) & FileAttributes.ReparsePoint) == 0, "Linked path: " + p);
-        var before = paths.Select(p => File.Exists(p) ? File.ReadAllBytes(p) : null).ToArray();
-        var config = Json.Deserialize<Map>(File.ReadAllText(Config));
+        var paths = Paths;
+        CheckPaths();
+        var before = paths.Select(Read).ToArray();
+        var config = Json.Deserialize<Map>(System.Text.Encoding.UTF8.GetString(before.Last()).TrimStart('\uFEFF'));
         var themes = (Map)config["themes"];
         var plugins = (Map)config["plugins"];
         var enabled = ((System.Collections.IEnumerable)plugins["enabledPlugins"]).Cast<string>().ToList();
@@ -84,20 +141,20 @@ class LabSetup {
         var payload = undo ? new byte[Files.Length][] : Names.Select(Resource).ToArray();
         var after = payload.Concat(new byte[][] {
             undo ? null : Encode(payload.Select(Hash).ToArray()), Encode(config) }).ToArray();
-        var changed = new Stack<int>();
         Stopped();
-        if (!installed) Directory.CreateDirectory(folder);
+        Begin(before, after);
         try {
+            if (!installed) Directory.CreateDirectory(folder);
             for (int i = 0; i < paths.Length; ++i) {
                 Check(before[i] == null ? !File.Exists(paths[i]) :
                     File.ReadAllBytes(paths[i]).SequenceEqual(before[i]), "Concurrent edit. Retry.");
                 Write(paths[i], after[i]);
-                changed.Push(i);
+                Check(Digest(Read(paths[i])) == Digest(after[i]), "Write verification failed.");
             }
             if (undo && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+            File.Delete(Journal);
         } catch {
-            foreach (int i in changed) Write(paths[i], before[i]);
-            if (!installed && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+            Recover();
             throw;
         }
     }
@@ -113,10 +170,16 @@ class LabSetup {
                     "Game Glance | Windows Sandbox", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
                 if (choice == DialogResult.Cancel) return 0;
                 undo = choice == DialogResult.No;
-            } else Check(undo || args.SequenceEqual(new[]{"install"}), "Expected install or remove.");
+            } else Check(undo || args.SequenceEqual(new[]{"install"}) || args.SequenceEqual(new[]{"recover"}), "Expected install or remove.");
             bool owner;
             using (var mutex = new System.Threading.Mutex(true, @"Local\GameGlanceSandboxInstaller", out owner)) {
                 Check(owner, "Another installer is running.");
+                bool interrupted = File.Exists(Journal);
+                Recover();
+                if (interrupted || args.SequenceEqual(new[]{"recover"})) {
+                    if (ui) MessageBox.Show("Previous setup rolled back. Run setup again to apply changes.", "Game Glance");
+                    return interrupted ? 2 : 0;
+                }
                 Apply(undo);
             }
             if (ui) Process.Start(@"C:\SteamLab\steam.exe", "-bigpicture");
