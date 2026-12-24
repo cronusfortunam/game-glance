@@ -8,7 +8,7 @@ import { createRouteHost, GAMEPAD } from './router';
 import { cleanInventory, steamId64 } from './session';
 import { InlineSettingsPanel } from './InlineSettingsPanel';
 import { FaGamepad } from 'react-icons/fa';
-import { createNativeChrome, chromePreference, type NativeChromePreference, type ChromeDocument } from './nativeChrome';
+import { createNativeChrome, chromePreference, type NativeChromePreference, collectChromeDocuments } from './nativeChrome';
 
 export default SDK.definePlugin(() => {
     let dispose: (()=>void) | undefined;
@@ -30,29 +30,20 @@ export default SDK.definePlugin(() => {
     };
     const safe=()=>!ended && mode===GAMEPAD && !!account && cleanInventory(inventory());
     const router = createRouteHost(SDK.routerHook as any,safe);
+    let lastChromeStatus='';
     const syncChrome=()=>{
-        if(!dispose || !safe() || !preference?.get()) { chrome.clear(); return; }
+        if(!dispose || !safe() || !preference?.get()) { chrome.clear(); lastChromeStatus=''; return; }
         try {
-            const store=SDK.Router?.WindowStore;
-            const main=store?.GamepadUIMainWindowInstance?.BrowserWindow?.document;
-            if(!main){chrome.clear();return;}
-            const docs:ChromeDocument[]=[{doc:main,main:true}];
-            for(const w of store?.SteamUIWindows??[]) {
-                const win=w.BrowserWindow;
-                if(win && /^MainMenu(?:_|$)/.test(win.name) && win.document!==main) docs.push({doc:win.document,main:false});
-            }
-            // The navigation tree is the SDK's own way of locating menu popup documents.
-            if(typeof SDK.getGamepadNavigationTrees==='function') {
-                const tree=SDK.getGamepadNavigationTrees().find((t:any)=>t?.id==='MainMenu-NA');
-                const doc=tree?.m_Root?.m_element?.ownerDocument;
-                if(doc && doc!==main && /^MainMenu(?:_|$)/.test(doc.defaultView?.name??'') && !docs.some(d=>d.doc===doc)) docs.push({doc,main:false});
-            }
-            chrome.sync(docs,SDK.classMapList??[]);
-        } catch {chrome.clear();}
+            const docs=collectChromeDocuments(SDK.Router?.WindowStore,typeof SDK.getGamepadNavigationTrees==='function'?()=>SDK.getGamepadNavigationTrees():undefined);
+            const maps=Array.isArray(SDK.classMapList)?SDK.classMapList:[];
+            const applied=chrome.sync(docs,maps);
+            const state='docs='+docs.length+' maps='+maps.length+' styled='+applied;
+            if(state!==lastChromeStatus){lastChromeStatus=state;console.info('[Game Glance Lab] Native chrome '+state);}
+        } catch(e) {chrome.clear();if(lastChromeStatus!=='error'){lastChromeStatus='error';console.warn('[Game Glance Lab] Native chrome unavailable',String(e));}}
     };
     const cleanup=()=>{
         ++revision;
-        stopChromePreference?.();stopChromePreference=undefined;preference=undefined;chrome.clear();
+        stopChromePreference?.();stopChromePreference=undefined;preference=undefined;chrome.clear();lastChromeStatus='';
         const stop=dispose; dispose=undefined;
         try {stop?.();} finally {settingsPage=undefined;}
     };

@@ -40,3 +40,19 @@ test('preference is explicitly opt-in, per account and storage failure does not 
  const broken=chromePreference({...storage,setItem(){throw Error('denied')}},'999');
  expect(()=>broken.set(true)).toThrow();expect(broken.get()).toBe(false);
 });
+
+test('the verified Vite class tokens work when the runtime class registry is empty',()=>{
+ const d=doc('<div class="fWRX0yh9hj0-"><div class="b2KPbm3TAf0-"></div></div><aside class="MpPJsmTR8Mc-"><div class="NUH730g8h9I-"></div></aside>');
+ const css=cssForNativeChrome(d,[],true);
+ expect(css).toContain('[class~="fWRX0yh9hj0-"]');
+ expect(css).toContain('[class~="MpPJsmTR8Mc-"]');
+});
+
+test('missing or throwing nav-tree API must not discard the known main document',async()=>{
+ const {collectChromeDocuments}=await import('./millennium/nativeChrome');
+ const main=doc('<header></header>'), menu=doc('<aside></aside>'), foreign=doc('<header></header>');
+ const store={GamepadUIMainWindowInstance:{BrowserWindow:{document:main,name:'Gamepad'}}, SteamUIWindows:[
+    {BrowserWindow:{document:menu,name:'MainMenu_123'}},{BrowserWindow:{document:foreign,name:'QuickAccess_123'}}]};
+ expect(collectChromeDocuments(store,()=>undefined)).toEqual([{doc:main,main:true},{doc:menu,main:false}]);
+ expect(collectChromeDocuments(store,()=>{throw Error('not initialized')})).toEqual([{doc:main,main:true},{doc:menu,main:false}]);
+});
