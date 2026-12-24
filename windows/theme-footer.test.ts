@@ -31,3 +31,9 @@ describe('Windows companion footer',()=>{
         expect(footer.hasAttribute('data-ggw-footer')).toBe(false);
     });
 });
+it('makes the native full-width footer transparent including its gradient border',()=>{
+    const css=readFileSync(new URL('./theme/game-glance-minimal/bigpicture.custom.css',import.meta.url),'utf8');
+    const rule=css.match(/#Footer\[data-ggw-footer="true"\]\s*\{([^}]+)\}/)?.[1];
+    expect(rule).toMatch(/border-image:\s*none\s*!important/);
+    expect(rule).toMatch(/background:\s*transparent\s*!important/);
+});

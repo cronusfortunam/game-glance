@@ -57,6 +57,10 @@ The settings DOM smoke, Windows adapter tests (20), the full upstream suite (4,2
 - Actual guest screenshots show the updated pill (10:52), first with STEAM/A/B and then, after keyboard input, F1/Intro/Esc. F1 subsequently opened the styled Steam sidebar; the footer remained coherent (10:53). A physical Xbox/PlayStation pad is still not passed through to this guest. The controller configuration button next to Play remains a functional Steam control.
 - Windows tests: 22 passed (including the new footer discovery tests); upstream: 4,217 passed; adapter TypeScript check passed. The installed final CSS has SHA-256 `eddebe4ba44ba58e0e959bb76e60b45cca49c350e45240f0b4ae83d7d86372a8`. No screenshots with the private account library are included.
 
+## Footer divider polish · 10:57 CET
+
+Theme v0.2.2 disables the native footer's gradient border image and vendor-prefixed background blur, which were left behind around the full-width transparent footer. The user identified the line cutting through the selected cover reflection. Reinstalled through the guarded guest installer, verified installed CSS SHA-256 `ffd8774f82b034a05a168bc7de844390ee75b663d58fadff849c72a28ea1ee2f`, and captured the full-width bottom 300 pixels at the guest's native 3440-pixel width. The horizontal divider is gone; the centered hint capsule and cover reflection remain visible. Windows suite now passes 23 tests, including a regression check for the border image. No production modification.
+
 ## Release gates
 
 - Actual Xbox, PlayStation and other controllers, mixed input and Steam Input overlays. No matching physical gamepad reported in guest inventory.
