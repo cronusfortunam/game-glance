@@ -1,6 +1,6 @@
 # Millennium adapter — experimental
 
-This branch is separate from the independent loader experiment. Millennium 3.8.0's published router API is used with explicit GamePad mode (4). Both upstream views are reused from the shared Windows core. The first prototype refuses unknown or additional plugin inventory; coexistence with Float, CSS Loader and NativeGameLink is **not** verified. It registers a settings content page through Millennium's normal plugin interface; a controller-accessible entry in Big Picture still requires live verification.
+This branch is separate from the independent loader experiment. Millennium 3.8.0's published router API is used with explicit GamePad mode (4). Both upstream views are reused from the shared Windows core. The prototype refuses unknown or competing plugin inventory; coexistence with Float, CSS Loader and NativeGameLink is **not** verified. It registers a settings content page through Millennium's normal plugin interface; a controller-accessible entry in Big Picture still requires live verification.
 
 ## Build locally (not installation)
 
@@ -15,4 +15,21 @@ cd windows/millennium
 starlight pack
 ```
 
-Source-only lab branch; no binary release. Initial automated verification: 4,216 upstream tests and 13 Windows adapter tests pass. Starlight produces an unsigned development package. No live Steam render, controller settings, login change, replay after restart, or conflict coexistence has been verified. This is not a distributable plugin until those gates and the upstream license review have been completed.
+Source-only lab branch; no binary release. Initial automated verification: 4,216 upstream tests and 13 Windows adapter tests pass. Starlight produces an unsigned development package. See real-client test results below. Controller settings, login change, and conflict coexistence remain unverified. This is not a distributable plugin until those gates and the upstream license review have been completed.
+
+## Real Windows Sandbox results — 24 December 2026
+
+Environment: Windows 11 Sandbox, Steam stable 1797911173 / CLSTAMP 11362878, Millennium 3.8.0. No production Steam files, configuration, theme, or account session were copied into the guest. The owner logged in normally. The normal signed Millennium installer itself failed to download its release asset. The official v3.8.0 ZIP was retrieved separately over verified HTTPS, its SHA-256 matched the GitHub release digest, and the two primary DLL Authenticode signatures were Valid inside the guest. Its official installation procedure is extraction into the Steam directory; no security settings were changed.
+
+| Check | Result |
+| --- | --- |
+| Millennium 3.8.0 with no extra plugins | Big Picture SDK GamePad router startup observed. |
+| v0.0.1 enabled, full cold start | Actual Spotlight Home rendered in Steam CEF, with artwork, library row, native controls and live account-derived statistics. |
+| Navigate to a native game details page | Actual Game Info hero view rendered (artwork, native controls, play time, achievements). No game was installed or launched. |
+| Disable and cold start | Native Steam Home visually restored; enabledPlugins empty. |
+| Hot enable/disable via Millennium URL protocol | Config changes persisted, but the normal context restart stalled in this VM both times. Steam's graceful shutdown did not finish, so only the disposable guest's Steam processes were stopped; subsequent cold starts succeeded. Do **not** claim hot toggling works. |
+| v0.0.2 with Plugins Hub 1.2 | Cold boot and actual Spotlight Home rendering observed. Plugins Hub is the same exact plugin package already in use locally; only its package file, not its settings, was copied to the isolated test. Other plugins still fail closed. |
+
+The initial v0.0.1 developer package was SHA-256 `d91397f8de2e6db53a37ef95934b3a3ec04f8f1cadaec35024700dc49870dbff`. The v0.0.2 developer package was SHA-256 `900c6ff5b6a43db7d0d31b8f84a3035a09ae53adc4869505a493384716eda3a8`. These hashes identify only the artifacts tested, not a release. No screenshots containing account/library information are included.
+
+Settings panel access through Plugins Hub, controller-only navigation, settings persistence, real game launch/exit, HDR, competing themes/plugins and clean production-safe enable/disable remain open. No binary release is appropriate yet. The initial paired-plugin guard allows only the settings hub in addition to this plugin and Millennium core; CSS Loader/Float and NativeGameLink remain intentionally blocked pending compatibility tests.

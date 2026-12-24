@@ -13,7 +13,7 @@ export default SDK.definePlugin(() => {
     let ended = false, mode = -1, account: string|undefined, busy = false, revision=0;
     let status = 'Waiting for Big Picture';
     const listeners = new Set<()=>void>();
-    const setStatus=(value:string)=>{status=value; listeners.forEach(fn=>fn());};
+    const setStatus=(value:string)=>{if(status===value)return;status=value; console.warn('[Game Glance Lab] '+value);listeners.forEach(fn=>fn());};
     const inventory=()=>{
         // The plugin runs in the shared JS context. The published plugin
         // breadcrumbs belong to the actual Big Picture browser document.

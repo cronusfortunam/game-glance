@@ -57,6 +57,7 @@ test('unknown or conflicting plugin inventory refuses to activate', async()=>{
     expect(cleanInventory('com.cronusfortunam.game-glance-windows native-game-link')).toBe(false);
     expect(cleanInventory('com.cronusfortunam.game-glance-windows css-loader')).toBe(false);
     expect(cleanInventory('com.cronusfortunam.game-glance-windows')).toBe(true);
+    expect(cleanInventory('com.cronusfortunam.game-glance-windows plugins-hub')).toBe(true);
     expect(steamId64(0)).toBeUndefined();
     expect(steamId64(123)).toBe('76561197960265851');
 });
