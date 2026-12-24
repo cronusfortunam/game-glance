@@ -164,7 +164,7 @@ class LabSetup {
             Check(enabled.All(x => x == Id || x == "plugins-hub" || x == "core" || x == "millennium" || x == "css-loader" || x == "NativeGameLinkForSteam" || x == "casita-power-menu"),
                 "Unverified plugins active. No changes made.");
             Check(enabled.Contains("plugins-hub") && File.Exists(Path.Combine(Root,@"plugins\plugins-hub.star")),
-                "Lab requires Plugins Hub for settings.");
+                "Game Glance requires Plugins Hub for settings.");
             if (active != (installed ? Theme : "default")) {
                 Check(switchTheme && (approvedTheme==null || active==approvedTheme),
                     "Another theme is selected. Choose an explicit theme switch to continue.");

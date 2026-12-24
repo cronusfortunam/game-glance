@@ -78,7 +78,13 @@ jobs:
           $artifact=Join-Path $PWD 'dist\windows-candidate'
           New-Item -ItemType Directory -Path $artifact -Force | Out-Null
           Copy-Item $installer,$star -Destination $artifact
-          Copy-Item 'windows/millennium/README.md','LICENSE' -Destination $artifact
+          Copy-Item 'windows/WINDOWS-QUICKSTART.md','windows/WINDOWS-RELEASE-NOTES.md','LICENSE','THIRD_PARTY_LICENSES.md' -Destination $artifact
+          Copy-Item 'windows/notices' -Destination $artifact -Recurse
+          @(
+            "Source commit: $env:GITHUB_SHA"
+            "Workflow run: https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+            'Plugin: Game Glance for Windows 0.1.0 (unsigned)'
+          ) | Set-Content (Join-Path $artifact 'BUILD.txt') -Encoding utf8
           $files=@('GameGlance-Windows-Setup.exe','game-glance-millennium.star')
           $checksums=foreach($name in $files){$digest=(Get-FileHash (Join-Path $artifact $name) -Algorithm SHA256).Hash.ToLowerInvariant();"$digest  $name"}
           $checksums | Set-Content (Join-Path $artifact 'SHA256SUMS.txt') -Encoding utf8

@@ -1,9 +1,9 @@
 [plugin]
 id = "com.cronusfortunam.game-glance-windows"
-name = "Game Glance for Windows (Lab)"
-version = "0.0.9"
-author = "Game Glance contributors; Windows lab by Cronus Fort(e)"
-description = "Experimental Millennium adapter, not an official release."
+name = "Game Glance for Windows"
+version = "0.1.0"
+author = "Game Glance contributors; Windows adaptation by Cronus Fort(e)"
+description = "Unofficial Windows edition of Game Glance for Steam Big Picture via Millennium."
 
 [frontend]
 entry = "index.tsx"
