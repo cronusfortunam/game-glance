@@ -52,7 +52,7 @@ For the original SteamOS/Linux experience, see the [upstream demos and feature d
 
 Steam desktop client on Windows 11, [Millennium](https://github.com/SteamClientHomebrew/Millennium) (tested with 3.8.0), and Plugins Hub.
 
-The Windows package is still a release candidate. Follow the [technical installation guide](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/README.md) and [verification checklist](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/SANDBOX.md) if you are testing it. The [automated candidate build](https://github.com/cronusfortunam/game-glance/actions/runs/51578517992) is available to signed-in GitHub users while its artifact is retained; it is unsigned and intended for testing.
+The Windows package is still a release candidate. Follow the [technical installation guide](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/README.md) and [verification checklist](https://github.com/cronusfortunam/game-glance/blob/windows-millennium-lab/windows/millennium/SANDBOX.md) if you are testing it. The [automated candidate build](https://github.com/cronusfortunam/game-glance/actions/runs/51596404621) is available to signed-in GitHub users while its artifact is retained; the archive and both included binary checksums have been independently verified. It is unsigned and intended for testing.
 
 Once installed, open Steam Big Picture, then **Quick Access → Plugins → Game Glance → Game Glance settings**. On a keyboard, F2 opens Quick Access. Exit Steam fully via the notification-area icon before running setup. The Windows installer does not install Millennium itself.
 
