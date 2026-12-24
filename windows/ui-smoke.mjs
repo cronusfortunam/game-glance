@@ -28,6 +28,8 @@ const missing=()=>{throw Error('Unexpected native call')};
 const ui={DialogButton,Focusable,ToggleField,Navigation:{},afterPatch:missing,createReactTreePatcher:missing,
     findInReactTree:missing, appDetailsClasses:{}};
 const disk = new Map();
+let chrome=false;const chromeListeners=new Set();
+const nativeChrome={get:()=>chrome,subscribe:f=>{chromeListeners.add(f);return()=>chromeListeners.delete(f);},set:value=>{chrome=value;for(const f of chromeListeners)f();}};
 const main=document.querySelector('main');
 const click=async id=>act(async()=>{
     const el=main.querySelector('[data-gg-focus="'+id+'"]');
@@ -46,7 +48,7 @@ for (const cycle of cycles) {
     const stop=await start({...host,bigPicture:true,cleanSession:true,
         subscribe:()=>()=>{},registerSettings(name,page){Page=page;return ()=>{};}});
     const root=createRoot(main);
-    await act(async()=>root.render(h(Page,{close(){closed=true;}})));
+    await act(async()=>root.render(h(Page,{close(){closed=true;},nativeChrome})));
     assert.equal(main.querySelector('.gg-menu-panel button')?.getAttribute('data-gg-focus'),'gg:back','Back is the first control in the settings panel');
     const backButton=main.querySelector('[data-gg-focus="gg:back"]');
     assert.equal(backButton.getAttribute('aria-label'),'Back');
@@ -54,6 +56,8 @@ for (const cycle of cycles) {
     assert.ok(backButton.querySelector('svg'));
     await click('gg:card:personalize');
     assert.ok(main.textContent.includes('Cover shape'));
+    assert.ok(main.textContent.includes('Minimal Steam menu and header'));
+    const prior=chrome;await click('gg:personalize:nativeChrome');assert.equal(chrome,!prior);
     if (!cycle) await click('gg:personalize:coverShape:square');
     assert.equal(saved().coverShape,'square');
     assert.equal(main.querySelector('[data-gg-focus="gg:personalize:coverShape:square"]').getAttribute('aria-pressed'),'true');

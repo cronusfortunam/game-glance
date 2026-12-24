@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Focusable } from '@decky/ui';
 import { LuArrowLeft } from 'react-icons/lu';
 import { settings, useSettings } from '../src/data/settings';
@@ -7,7 +7,8 @@ import { RECENT_ROW, steamHomeCollections } from '../src/home/collections';
 import { takeSteamFocus } from '../src/home/steamFocus';
 import { HomePage, GamePage, PersonalizePage, HomeRowPicker, GameInfoPicker } from '../src/menu/components/GameGlancePages';
 import { MenuAction } from '../src/menu/components/MenuAction';
-import { Crumb } from '../src/menu/components/SettingRows';
+import { Crumb, ToggleRow } from '../src/menu/components/SettingRows';
+import type { NativeChromePreference } from './millennium/nativeChrome';
 import { categoryView, HOME_ROW_VIEW, parseInfoView, returnFocusKey } from '../src/menu/views';
 import { menuStyles } from '../src/menu/styles';
 import { pluginStyles } from '../src/menu/pluginStyles';
@@ -17,8 +18,11 @@ import { tokenCss } from '../src/styles/tokens';
 const css = tokenCss('.gg-menu') + menuStyles + pluginStyles +
     '.gg-settings.gg-menu-native-host{background:#10141de8}.gg-settings .gg-menu-panel{overflow-y:auto;min-height:0}.gg-settings .gg-settings-back-row{display:flex;justify-content:flex-start;margin:0 0 12px}.gg-settings .gg-settings-back-row button{min-height:36px;padding:8px 14px}';
 const categories = ['home','game-page','personalize'] as const;
-export function Settings({close}: {close():void}) {
+const disabledChrome=()=>false;
+const noChromeSubscription=()=>()=>{};
+export function Settings({close,nativeChrome}: {close():void;nativeChrome?:NativeChromePreference}) {
     const s = useSettings();
+    const chromeEnabled=useSyncExternalStore(nativeChrome?.subscribe??noChromeSubscription,nativeChrome?.get??disabledChrome);
     const [stack,setStack] = useState<string[]>([]);
     const top = stack.at(-1) ?? '';
     const [error,setError] = useState('');
@@ -71,7 +75,7 @@ export function Settings({close}: {close():void}) {
                 top === HOME_ROW_VIEW ? <HomeRowPicker {...props}/> :
                 top === categoryView('home') ? <HomePage {...props}/> :
                 top === categoryView('game-page') ? <GamePage {...props}/> :
-                top === categoryView('personalize') ? <PersonalizePage {...props}/> :
+                top === categoryView('personalize') ? <PersonalizePage {...props} before={nativeChrome ? <ToggleRow id="gg:personalize:nativeChrome" label="Minimal Steam menu and header" description="Keep native controls and give the menu and top bar a quieter look." checked={chromeEnabled} onChange={value=>{try{nativeChrome.set(value);setError('');}catch{setError('Could not save appearance.');}}}/> : undefined}/> :
                 <>
                     <Crumb parent="Settings" title="Game Glance"/>
                     <Focusable className="gg-menu-grid gg-plugin-cards" flow-children="grid">

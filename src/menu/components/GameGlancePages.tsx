@@ -226,11 +226,12 @@ export function GeneralPage({ v, a }: PageProps) {
 }
 
 /** Game Glance › Personalize: how Home and the game page look (moved out of General in 4.1, plus the Home row's covers). */
-export function PersonalizePage({ v, a, offline }: CorePage) {
+export function PersonalizePage({ v, a, offline, before }: CorePage & { before?: ReactElement }) {
     const s = v.settings;
     return <>
         <Crumb parent="Game Glance" title="Personalize" />
         {rows(<>
+            {before}
             <ToggleRow id="gg:personalize:gameLogo" label="Game logo" description="The game's logo instead of its name. A game without one keeps its name."
                 checked={s.gameLogo} onChange={value => a.run(a.store.setGameLogo(value))} />
             <SegmentRow<TitleSize> id="gg:personalize:titleSize" label="Title size" description={TITLE_SIZE_COPY[s.titleSize].description}
