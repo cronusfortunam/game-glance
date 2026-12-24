@@ -1,20 +1,37 @@
-/* Game Glance Minimal — Windows lab, Steam 1797911173.
-   Native control geometry, text, glyphs and focus actions remain Steam's.
-   Selectors checked against actual installed Steam CSS. No broad HTML styling. */
-:root :is(.fWRX0yh9hj0-, .ohwv1LXybu8-, .X3myue4-4og-) {
-  background: linear-gradient(180deg,#0b131beb, #0b131b8c) !important;
-  box-shadow: inset 0 -1px 0 #ffffff12;
+/* Windows Big Picture only. Keep Steam's native geometry, hit targets and glyphs. */
+.GamepadMode {
+  --ggw-panel: #111a22;
+  --ggw-line: #ffffff19;
+  --ggw-focus: #90e2dc;
 }
-:root :is(.fWRX0yh9hj0-, .BstMTJr1luw-) :is(.w7TBIgmaBbo-, .lhX9ZmHy3h8-, ._1sxQzJMAGQg-),
-:root :is(._1sxQzJMAGQg-, .fS3qERS7kuE-) img {
+.GamepadMode .fWRX0yh9hj0- {
+  background: #0c141bf5 !important;
+  box-shadow: inset 0 -1px var(--ggw-line);
+}
+:is(.GamepadMode .fWRX0yh9hj0-, .fWRX0yh9hj0-.GamepadMode) .avatarHolder {
+  border-radius: 50%;
+}
+:is(.GamepadMode .fWRX0yh9hj0-, .fWRX0yh9hj0-.GamepadMode) .avatarHolder .avatar {
   border-radius: 50% !important;
+  object-fit: cover;
 }
-:root :is(.fWRX0yh9hj0-, .BstMTJr1luw-) :is(.JB0I-4VGcik-, .j9ZasN2EzZY-) {
-  font-size: 15px !important;
-  font-weight: 500 !important;
-  letter-spacing: .03em;
+:is(.GamepadMode .fWRX0yh9hj0-, .fWRX0yh9hj0-.GamepadMode) .avatarFrame { visibility: hidden; }
+:is(.GamepadMode .fWRX0yh9hj0-, .fWRX0yh9hj0-.GamepadMode) .avatarStatus.right {
+  width: 7px;
+  height: 7px;
+  inset: auto -1px 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0c141b;
 }
-
+.GamepadMode .fWRX0yh9hj0- :is(.gpfocus,:focus-visible) .avatar {
+  outline: 2px solid var(--ggw-focus);
+  outline-offset: 2px;
+}
+.GamepadMode .PageListColumn { background: var(--ggw-panel) !important; }
+.GamepadMode .PageListColumn ._2z011FprYp4- { border-radius: 10px; }
+.GamepadMode .DialogContentTransition { background-color: #10161d !important; }
+.GamepadMode .DialogHeader { font-weight: 550; letter-spacing: .01em; }
+.GamepadMode .DialogBody :is(.DialogButton, .kwxrGJQL5-4-) { border-radius: 9px; }
 /* The actual Vite DashboardMenu uses its own size variables. */
 :root ._0yCNN1EddGM- {
   --menu-background: #101923 !important;
@@ -37,39 +54,58 @@
 }
 
 /* Previous/native alternate MainMenu variant. */
-:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) {
+.BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) {
   background: linear-gradient(150deg,#142130,#0b121a) !important;
   border-radius: 12px;
 }
-:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.J-MX1wQSIYU-,.kT2EQLNh0vw-,.NUH730g8h9I-,.K8qCeOKfwRI-) {
+.BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.J-MX1wQSIYU-,.kT2EQLNh0vw-,.NUH730g8h9I-,.K8qCeOKfwRI-) {
   border-radius: 10px;
 }
-:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.NUH730g8h9I-,.K8qCeOKfwRI-) {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+.BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.NUH730g8h9I-,.K8qCeOKfwRI-) {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
   padding-inline: 18px !important;
 }
-:root :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.zAWgbOhGjXE-,.niyvQOS3y0E-) {
+.BasicUI :is(.MpPJsmTR8Mc-,.cTzdmBsj0u8-) :is(.zAWgbOhGjXE-,.niyvQOS3y0E-) {
   font-size: 16px !important;
   font-weight: 500 !important;
 }
 
 /* Native gamepad context menus, not desktop context menus.
    Do not override Steam's selected/focused background or text colour. */
-:root ._8DByIe8Ea8E- .MTKb4J7AMgY- {
+.GamepadMode ._8DByIe8Ea8E- .MTKb4J7AMgY- {
   border-radius: 16px;
 }
-:root ._8DByIe8Ea8E- .O19fZ13-A5w- {
+.GamepadMode ._8DByIe8Ea8E- .O19fZ13-A5w- {
   min-width: 235px !important;
   padding: 10px 14px !important;
   font-size: 16px !important;
   border-radius: 9px !important;
 }
-:root ._8DByIe8Ea8E- .q3pFgCOI2yI- {
+.GamepadMode ._8DByIe8Ea8E- .q3pFgCOI2yI- {
   font-weight: 550;
   letter-spacing: .02em;
 }
-:root ._8DByIe8Ea8E- .kn3J3BWkqGc- {
+.GamepadMode ._8DByIe8Ea8E- .kn3J3BWkqGc- {
   opacity: .5;
+}
+
+/* SURFACE_RIM and IDLE_TILE from src/styles/tokens.ts. */
+.nYSRqsISvko- .QC-urYkMmYw-, .BasicUI .cTzdmBsj0u8- {
+  background: linear-gradient(150deg,#142130,#0b121a) !important;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(182,199,224,.24);
+}
+.nYSRqsISvko- .ldDpFgRYF7Q- {
+  background: #142130;
+  box-shadow: 0 0 7px 10px #142130;
+  font-weight: 550;
+}
+.GamepadMode ._8DByIe8Ea8E- .MTKb4J7AMgY- {
+  margin-top: 12px;
+  background: #111a22;
+  outline: 1.5px solid rgba(182,199,224,.49);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08);
+  padding: 0 8px;
 }

@@ -2,11 +2,12 @@
   "name": "Game Glance Minimal (Lab)",
   "author": "Cronus Fort(e)",
   "description": "Companion theme for Game Glance on Windows: understated native Big Picture menus and header.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "Patches": [
     {
       "MatchRegexString": ".*",
-      "TargetCss": "bigpicture.custom.css"
+      "TargetCss": "bigpicture.custom.css",
+      "TargetJs": "menu-views.js"
     }
   ]
 }
