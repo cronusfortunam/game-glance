@@ -63,7 +63,7 @@ Once installed, open Steam Big Picture, then **Quick Access → Plugins → Game
 
 ## Feedback & credits
 
-Windows adaptation by [cronusfortunam](https://github.com/cronusfortunam). Original Game Glance by [Michael Palma and contributors](https://github.com/michpalm/game-glance). Please report Windows-specific issues in this fork; report upstream Decky/Linux issues to the [original project](https://github.com/michpalm/game-glance/issues).
+Windows adaptation by [cronusfortunam](https://github.com/cronusfortunam), with substantial AI-assisted implementation, debugging and testing using **Raspi (ChatGPT)** and ChatGPT Work. Original Game Glance by [Michael Palma and contributors](https://github.com/michpalm/game-glance). Please report Windows-specific issues in this fork; report upstream Decky/Linux issues to the [original project](https://github.com/michpalm/game-glance/issues).
 
 The [original README](README.upstream.md), [MIT license](LICENSE) and [third-party license notices](THIRD_PARTY_LICENSES.md) are preserved. Game Glance is not affiliated with Valve, Millennium or the game publishers. HowLongToBeat estimates are not a measure of story progression.
 
