@@ -67,6 +67,10 @@ The owner clarified that the white STEAM/A/B symbols were the concern, not the c
 
 The first candidate did not switch because the actual initial source was mouse (3). The final guest package `a463add86274871910c37fc77c8780f90967f3d1d77ccc7829306054ba892760` was installed with the guarded installer; the installed hash matched. At 11:08:44 the client recorded native resolver available, initial source 3/index -1, controller count zero, and native keyboard hints initialized. A cold-start capture showed F1/Intro/Esc before sending any simulated key. F1 subsequently opened the actual Steam sidebar and Esc returned to the home page. The companion theme remains v0.2.2 (centered glass capsule without horizontal line). Adapter tests: 29 passed; upstream: 4,217 passed; TypeScript and Starlight compilation passed. Actual physical controller/hotplug behaviour remains unverified, so no stable release claim.
 
+## Floating hints without a capsule · 11:12 CET
+
+At the owner's request, theme v0.2.3 removes only the surrounding fill, blur, border and shadow from the centered footer row while leaving each native glyph and its label intact. The CSS regression was checked red against the previous rule and green with the new rule. Guarded installation retained plugin v0.0.9 and installed CSS SHA-256 `5221f3dc2e9bc4e61d6aa8772359393a7c4f021857b1bad0bc127e825aab59d3`. On cold start, the log again confirmed zero controllers and native keyboard hints initialized at 11:12:42. The 3440-pixel-wide bottom capture at 11:12:54 showed F1/Intro/Esc, no outer capsule and no divider across the reflection. No host Steam changes.
+
 ## Release gates
 
 - Actual Xbox, PlayStation and other controllers, mixed input and Steam Input overlays. No matching physical gamepad reported in guest inventory.

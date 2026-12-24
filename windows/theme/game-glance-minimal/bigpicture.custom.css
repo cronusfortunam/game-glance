@@ -163,8 +163,8 @@
   text-shadow: 0 1px 2px #0009;
 }
 
-/* The upstream Game Glance footer is a single centered glass pill.
-   Its native controls keep the device's own glyphs and hit targets. */
+/* Center the native Game Glance hints without a visible container.
+   Keep the device's own glyphs and hit targets. */
 #Footer[data-ggw-footer="true"] {
   background: transparent !important;
   box-shadow: none !important;
@@ -183,10 +183,12 @@
   justify-content: center !important;
   align-items: center;
   gap: 0;
-  border-radius: 20px;
-  border: 1px solid rgba(182,199,224,.36);
-  background: rgba(12,16,22,.72);
-  backdrop-filter: blur(16px);
+  border: 0 !important;
+  border-image: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 #Footer [data-ggw-footer-spacer="true"] { display: none; }
 #Footer [data-ggw-footer-group="true"] {
