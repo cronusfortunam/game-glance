@@ -55,6 +55,11 @@ test('unknown or conflicting plugin inventory refuses to activate', async()=>{
     const {cleanInventory,steamId64} = await import('./millennium/session');
     expect(cleanInventory(null)).toBe(false);
     expect(cleanInventory('com.cronusfortunam.game-glance-windows native-game-link')).toBe(false);
+    expect(cleanInventory('com.cronusfortunam.game-glance-windows plugins-hub NativeGameLinkForSteam')).toBe(true);
+    expect(cleanInventory('com.cronusfortunam.game-glance-windows plugins-hub NativeGameLinkForSteam css-loader', false)).toBe(true);
+    expect(cleanInventory('com.cronusfortunam.game-glance-windows plugins-hub NativeGameLinkForSteam css-loader casita-power-menu', false)).toBe(true);
+    expect(cleanInventory('com.cronusfortunam.game-glance-windows casita-power-menu unknown-plugin')).toBe(false);
+    expect(cleanInventory('com.cronusfortunam.game-glance-windows NativeGameLinkForSteam unknown-plugin')).toBe(false);
     expect(cleanInventory('com.cronusfortunam.game-glance-windows css-loader')).toBe(false);
     expect(cleanInventory('com.cronusfortunam.game-glance-windows plugins-hub css-loader', false)).toBe(true);
     expect(cleanInventory('com.cronusfortunam.game-glance-windows plugins-hub css-loader', true)).toBe(false);

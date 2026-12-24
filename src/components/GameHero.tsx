@@ -52,6 +52,7 @@ import { useCardNav, usePageFocusScrolling } from '../hooks/useCardNav';
 import { pageNavParts } from '../logic/cardNav';
 import { CleanInfo } from './CleanInfo';
 import { ErrorBoundary } from './ErrorBoundary';
+import { HostAvailabilityGate } from './HostAvailability';
 import { GameStatusBar } from './GameStatusBar';
 import { UnifideckRowNav } from './UnifideckRowNav';
 import { PlayRowNav } from './PlayRowNav';
@@ -401,9 +402,11 @@ export function GameHero(props: Props) {
     // exactly 1.1.1's.
     const { restyleDetails, cleanDetails } = homeMode(settings);
     return (
-        <ErrorBoundary>
-            <Hero {...props} restyle={restyleDetails} clean={cleanDetails} />
-        </ErrorBoundary>
+        <HostAvailabilityGate>
+            <ErrorBoundary>
+                <Hero {...props} restyle={restyleDetails} clean={cleanDetails} />
+            </ErrorBoundary>
+        </HostAvailabilityGate>
     );
 }
 

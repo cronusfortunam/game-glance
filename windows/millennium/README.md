@@ -2,13 +2,13 @@
 
 Unofficial Windows adaptation of [Game Glance](https://github.com/michpalm/game-glance) by Michael Palma and contributors. The upstream MIT license and credits remain in place.
 
-**Development build for Windows Sandbox only.** Keep it out of your regular Steam installation. There is no stable installer yet. The v0.0.8 source candidate removes the redundant optional native-chrome setting; the paired theme owns the native appearance by default. It has not yet been installed in the guest. [Sandbox results and known limitations](./SANDBOX.md) supersede earlier experiment notes below.
+**Windows 11 release candidate, not yet a stable release.** Tested on Steam stable 1797911173 and Millennium 3.8.0. The v0.0.9 lab adapter and companion theme include Spotlight Home, Game Info, native header/menu/footer styling and actual Xbox input validation. The verified combination includes Plugins Hub 1.2, CSS Loader 1.3, the locally patched NativeGameLink 5.0.0, and the optional power-menu extension. Unknown plugins remain blocked. See [current test results and remaining release gates](./SANDBOX.md). No downloadable release is published yet.
 
-In a prepared lab with Steam closed, run the lab setup and choose **Yes** to install or update both parts. Steam opens in Big Picture. Press **F2**, select **Plugins → Game Glance → Game Glance settings**, then **Home**, **Game page** or **Personalize**. To restore the original interface, exit Steam and run setup again, choosing **No**. This keeps your preferences and Plugins Hub.
+The combined installer targets an existing Steam/Millennium installation with Plugins Hub. Close Steam fully (Steam → Exit, or exit from its notification-area icon). Run setup and choose **Yes** to install or update both parts, **No** to remove them, or **Cancel** to leave Steam unchanged. An already-selected Millennium skin requires a separate explicit switch confirmation; its files/settings remain unchanged, and removal restores the previous selection if still appropriate. This changes the selected Millennium skin while installed, including its desktop appearance. CSS Loader can remain installed: active Big Picture style sheets take priority and Game Glance yields. Float 1.2.0 and Game Glance can switch in place in Home and Game Info. There is no need to uninstall CSS Loader.
 
-## Earlier development notes
+The generic CLI supports `install`, `remove` or `recover` with optional `--steam-root "C:\...\Steam"`; `install --switch-theme` explicitly opts into replacing the currently selected skin. Use the GUI for normal installation. The lab-only build still targets the sandbox. Never enable the development build in a regular installation without a backup and explicit testing.
 
-This branch is separate from the independent loader experiment. Millennium 3.8.0's published router API is used with explicit GamePad mode (4). Both upstream views are reused from the shared Windows core. The prototype refuses unknown or competing plugin inventory; coexistence with Float, CSS Loader and NativeGameLink is **not** verified. It registers a settings content page through Millennium's normal plugin interface; a controller-accessible entry in Big Picture still requires live verification.
+In Big Picture, press **F2**, select **Plugins → Game Glance → Game Glance settings**, then **Home**, **Game page** or **Personalize**. The Home and Game Info route patches preserve Steam's launch actions, and the tested NativeGameLink tabs remain available by navigating down on a linked title. The original source-branch test history below is retained for auditing; its earlier limitations do not supersede the latest results in SANDBOX.md.
 
 ## Build locally (not installation)
 
@@ -23,7 +23,7 @@ cd windows/millennium
 starlight pack
 ```
 
-Source-only lab branch; no binary release. Initial automated verification: 4,216 upstream tests and 13 Windows adapter tests pass. Starlight produces an unsigned development package. See real-client test results below. Controller settings, login change, and conflict coexistence remain unverified. This is not a distributable plugin until those gates and the upstream license review have been completed.
+Source-only lab branch; no binary release. Current automated verification: 4,217 upstream tests and 33 Windows adapter tests pass; the actual Windows installer round-trip has 21 passing checks. Starlight produces an unsigned development package. See SANDBOX.md for the current physical and integration evidence and release gates.
 
 ## Real Windows Sandbox results — 24 December 2026
 

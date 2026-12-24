@@ -107,7 +107,37 @@ class LabSetup {
             Directory.Delete(folder);
         File.Delete(Journal);
     }
-    static void Apply(bool undo) {
+    static bool SafeThemeId(string value) {
+        return !String.IsNullOrWhiteSpace(value) && value.Length <= 128 && value == value.Trim() &&
+            value != "." && value != ".." && !value.EndsWith(".") &&
+            value.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && Path.GetFileName(value) == value;
+    }
+    static bool ThemeAvailable(string value) {
+        if (!SafeThemeId(value)) return false;
+        if (value == "default") return true;
+        try {
+            string skin=Path.Combine(Root,"themes",value,"skin.json");
+            if (!File.Exists(skin)) return false;
+            for(string path=skin;path!=null;path=Path.GetDirectoryName(path))
+                if ((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0) return false;
+            return true;
+        } catch { return false; }
+    }
+    static string[] ReadReceipt(byte[] bytes,out string prior) {
+        string text=System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF').Trim();
+        if(text.StartsWith("[")) { prior="default"; return Json.Deserialize<string[]>(text); }
+        var receipt=Json.Deserialize<Map>(text);
+        Check(receipt!=null && receipt.ContainsKey("version") && Convert.ToInt32(receipt["version"])==2,
+            "Unknown installation receipt. Review manually.");
+        prior=receipt.ContainsKey("previousTheme") ? receipt["previousTheme"] as string : null;
+        Check(SafeThemeId(prior) && prior!=Theme,"Invalid saved previous theme. Review manually.");
+        return ((System.Collections.IEnumerable)receipt["hashes"]).Cast<string>().ToArray();
+    }
+    static string CurrentTheme() {
+        var config=Json.Deserialize<Map>(File.ReadAllText(Config).TrimStart('\uFEFF'));
+        return (string)((Map)config["themes"])["activeTheme"];
+    }
+    static string Apply(bool undo,bool switchTheme,string approvedTheme) {
         Stopped();
         bool installed = File.Exists(Receipt);
         Check(installed || !undo, "No managed installation.");
@@ -120,24 +150,38 @@ class LabSetup {
         var plugins = (Map)config["plugins"];
         var enabled = ((System.Collections.IEnumerable)plugins["enabledPlugins"]).Cast<string>().ToList();
         string active = (string)themes["activeTheme"];
-        if (!undo) {
-            Check((bool)themes["allowedStyles"] && (bool)themes["allowedScripts"], "Theme support disabled.");
-            Check(enabled.All(x => x == Id || x == "plugins-hub" || x == "core" || x == "millennium"),
-                "Unverified plugins active. No changes made.");
-            Check(enabled.Contains("plugins-hub") && File.Exists(Path.Combine(Root,@"plugins\plugins-hub.star")),
-                "Lab requires Plugins Hub for settings.");
-            Check(active == (installed ? Theme : "default"), "Another theme is selected.");
-        }
+        Check(SafeThemeId(active),"Invalid active theme. No changes made.");
+        string previousTheme="default";
+        string notice=null;
         if (installed) {
-            var hashes = Json.Deserialize<string[]>(File.ReadAllText(Receipt));
+            var hashes=ReadReceipt(before[Files.Length],out previousTheme);
             Check(hashes.Length == Files.Length && Files.Select((p,i) =>
                 before[i] != null && Hash(before[i]) == hashes[i]).All(v => v), "Managed files changed. Review manually.");
         } else Check(!Directory.Exists(folder) && before[0] == null && !enabled.Contains(Id),
             "An unmanaged copy already exists. Nothing overwritten.");
+        if (!undo) {
+            Check((bool)themes["allowedStyles"] && (bool)themes["allowedScripts"], "Theme support disabled.");
+            Check(enabled.All(x => x == Id || x == "plugins-hub" || x == "core" || x == "millennium" || x == "css-loader" || x == "NativeGameLinkForSteam" || x == "casita-power-menu"),
+                "Unverified plugins active. No changes made.");
+            Check(enabled.Contains("plugins-hub") && File.Exists(Path.Combine(Root,@"plugins\plugins-hub.star")),
+                "Lab requires Plugins Hub for settings.");
+            if (active != (installed ? Theme : "default")) {
+                Check(switchTheme && (approvedTheme==null || active==approvedTheme),
+                    "Another theme is selected. Choose an explicit theme switch to continue.");
+                Check(active!=Theme && ThemeAvailable(active),"The current theme is missing or unsafe. No changes made.");
+                previousTheme=active;
+            }
+        }
 
         if (undo) {
             enabled.RemoveAll(x => x == Id);
-            if (active == Theme) themes["activeTheme"] = "default";
+            if (active == Theme) {
+                if (ThemeAvailable(previousTheme)) themes["activeTheme"] = previousTheme;
+                else {
+                    themes["activeTheme"] = "default";
+                    notice="The previous theme no longer exists. Steam's default theme was selected.";
+                }
+            }
         } else {
             if (!enabled.Contains(Id)) enabled.Add(Id);
             themes["activeTheme"] = Theme;
@@ -145,7 +189,7 @@ class LabSetup {
         plugins["enabledPlugins"] = enabled;
         var payload = undo ? new byte[Files.Length][] : Names.Select(Resource).ToArray();
         var after = payload.Concat(new byte[][] {
-            undo ? null : Encode(payload.Select(Hash).ToArray()), Encode(config) }).ToArray();
+            undo ? null : Encode(new Map{{"version",2},{"previousTheme",previousTheme},{"hashes",payload.Select(Hash).ToArray()}}), Encode(config) }).ToArray();
         Stopped();
         Begin(before, after);
         try {
@@ -162,19 +206,27 @@ class LabSetup {
             Recover();
             throw;
         }
+        return notice;
     }
 
     [STAThread] static int Main(string[] args) {
         bool ui = args.Length == 0;
+        bool switchTheme=false;
+        string approvedTheme=null;
         try {
 #if GENERAL_INSTALLER
             string explicitRoot=null;
-            if(args.Length==3 && args[1]=="--steam-root"){
-                explicitRoot=args[2];
-                args=new[]{args[0]};
+            if(!ui) {
+                string command=args[0];
+                for(int i=1;i<args.Length;i++){
+                    if(args[i]=="--steam-root" && explicitRoot==null && i+1<args.Length) explicitRoot=args[++i];
+                    else if(args[i]=="--switch-theme" && command=="install" && !switchTheme) switchTheme=true;
+                    else throw new InvalidOperationException("Unknown or duplicate setup option.");
+                }
+                args=new[]{command};
+                Check(command=="install"||command=="remove"||command=="recover",
+                    "Expected install, remove or recover [--steam-root folder] [--switch-theme (install only)].");
             }
-            if(!ui) Check(args.SequenceEqual(new[]{"install"})||args.SequenceEqual(new[]{"remove"})||
-                args.SequenceEqual(new[]{"recover"}),"Expected install, remove or recover [--steam-root folder].");
             if(ui){
                 try { SetTarget(InstallTarget.Resolve(null,InstallTarget.Discover())); }
                 catch(InvalidOperationException) {
@@ -212,7 +264,19 @@ class LabSetup {
                     if (ui) MessageBox.Show("Previous setup rolled back. Run setup again to apply changes.", "Game Glance");
                     return interrupted ? 2 : 0;
                 }
-                Apply(undo);
+                if(ui && !undo) {
+                    Stopped(); CheckPaths();
+                    string active=CurrentTheme();
+                    if(active!=(File.Exists(Receipt)?Theme:"default")) {
+                        var confirm=MessageBox.Show("The current Millennium theme is: "+active+
+                            "\n\nGame Glance replaces the selected Millennium skin while installed, including its desktop appearance. Its files and settings will be kept and the previous selection restored on removal. Active CSS Loader themes keep priority in Big Picture.\n\nSwitch to Game Glance?",
+                            "Game Glance | Theme selection",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2);
+                        if(confirm!=DialogResult.Yes)return 0;
+                        switchTheme=true;approvedTheme=active;
+                    }
+                }
+                string notice=Apply(undo,switchTheme,approvedTheme);
+                if(notice!=null){if(ui)MessageBox.Show(notice,"Game Glance");else Console.WriteLine(notice);}
             }
             if (ui) Process.Start(Path.Combine(SteamRoot,"steam.exe"), "-bigpicture");
             Console.WriteLine(undo ? "Removed" : "Installed");

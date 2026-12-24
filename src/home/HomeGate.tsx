@@ -3,6 +3,7 @@ import { LOG_PREFIX } from '../constants';
 import { useSettings } from '../data/settings';
 import { homeMode } from './mode';
 import { SpotlightHome } from './SpotlightHome';
+import { HostAvailabilityGate } from '../components/HostAvailability';
 
 let logged = false;
 
@@ -33,8 +34,10 @@ export function HomeGate({ children: fallback }: { children: ReactElement }) {
     const settings = useSettings();
     if (!homeMode(settings).home) return fallback;
     return (
-        <HomeErrorBoundary fallback={fallback}>
-            <SpotlightHome />
-        </HomeErrorBoundary>
+        <HostAvailabilityGate fallback={fallback}>
+            <HomeErrorBoundary fallback={fallback}>
+                <SpotlightHome />
+            </HomeErrorBoundary>
+        </HostAvailabilityGate>
     );
 }

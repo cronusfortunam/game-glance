@@ -6,6 +6,7 @@ import { patchHomePage } from '../src/patches/homePage';
 import { stopDownloads } from '../src/home/downloadStore';
 import { stopStatus } from '../src/home/statusStore';
 import { adapt, ready, reset } from './bridge';
+import { setHostAvailable } from '../src/components/HostAvailability';
 
 export interface Host {
     profile: Profile;
@@ -28,6 +29,7 @@ export async function start(host: Host) {
     function stop() {
         if (closed) return;
         closed = true;
+        setHostAvailable(false);
         const errors = [];
         for (const fn of cleanup.reverse()) {
             try { fn(); } catch (e) { errors.push(e); }
@@ -63,6 +65,7 @@ export async function start(host: Host) {
             host.invalidateRoutes();
         }));
         cleanup.push(host.registerSettings('Game Glance',Settings));
+        setHostAvailable(true);
         return stop;
     } catch (e) {
         stop();
