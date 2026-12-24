@@ -1,0 +1,15 @@
+[plugin]
+id = "com.cronusfortunam.game-glance-windows"
+name = "Game Glance for Windows (Lab)"
+version = "0.0.1"
+author = "Game Glance contributors; Windows lab by Cronus Fort(e)"
+description = "Experimental Millennium adapter, not an official release."
+
+[frontend]
+entry = "index.tsx"
+
+[compiler]
+output_path = "../../dist/game-glance-millennium.star"
+
+[patches]
+debug = false
