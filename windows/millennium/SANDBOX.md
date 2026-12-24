@@ -132,3 +132,9 @@ The actual host currently has 3440×1440, 1080×1920 and 1280×720 displays acti
 - CSS Loader 1.3, Float 1.2.0 (mutually exclusive visual modes), the locally patched NativeGameLink 5.0.0 and power menu coexist in the guest. Unknown enabled plugins remain blocked; the 21-case installer and actual guest upgrade passed.
 - Full localization, accessible focus and scaling, all dialogs, avatar during route changes, 4K 120 Hz, HDR/SDR and frame pacing.
 - Cold start without existing Millennium, actual power-loss recovery (simulated interrupted/corrupt journal passed), long-session resource checks, other Steam builds, remaining installer UI paths, notices for any bundled dependencies, real release video and privacy-reviewed screenshots.
+
+## Release-format package and CI · 12:48–12:54 CET
+
+A clean GitHub Actions Windows candidate job for commit `b17d737ec4bbe423234b8c010b61a10293eeb99b` completed successfully: locked dependencies, 33 adapter tests, 4,217 upstream tests, TypeScript, Starlight release packaging, native installer contract fixtures and artifact archival. [Workflow and unsigned test artifact](https://github.com/cronusfortunam/game-glance/actions/runs/51578517992). It does not publish an automatic release.
+
+The locally built release-format Starlight package SHA-256 `eef9b8b1565696fc031d2538627d7286a675978161c6b35a47f214683c389cfc` was compiled into the guest installer; all 21 round-trip fixture checks passed. Actual installation into the guest SteamLab with the prior Glass Dusk theme and the tested plugin stack succeeded, recorded the v2 receipt with the exact package hash and previous skin, and opened Steam Big Picture. After the cold startup, both Spotlight Home and the native Portal 2 Game Info route visibly rendered from that release-format package. Privacy-reviewed screenshots are in [the project overview](../../README.md). The host remains unchanged; the physical 4K/120 Hz and HDR/SDR gate is not passed.

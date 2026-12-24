@@ -1,29 +1,64 @@
-# Game Glance · Windows 11
+<p align="center">
+  <img src="docs/showcase/banner.svg" alt="Game Glance — Your games. A clearer view." width="100%">
+</p>
 
-**Steam Big Picture**  /  Unofficial research fork  /  **No Windows download yet**
+<p align="center">
+  <a href="https://github.com/michpalm/game-glance">Original project</a> ·
+  <a href="windows/README.md">Windows development</a> ·
+  <a href="https://github.com/cronusfortunam/game-glance/actions">Builds &amp; tests</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-The goal is to open Steam as usual, browse your games in Spotlight Home and land on the original Game Glance game page with Steam's own Play controls.
+Game Glance transforms Steam's Big Picture into a more cinematic, controller-friendly library: immersive artwork, a focused game page, and the information you need without leaving Steam.
 
-> **Can I install this today?** No. This branch contains an isolated route adapter. It has no Steam bootstrap or installer. Do not copy the bundle into Steam. The [original Decky instructions](README.upstream.md) apply only to the upstream plugin.
+This is an **unofficial community fork**, adapting [Michael Palma's original Game Glance](https://github.com/michpalm/game-glance) to Windows. The original SteamOS/Linux edition is still maintained upstream. Both are free and open source.
 
-| Surface | What runs in the lab | What still needs a PC |
-| --- | --- | --- |
-| Spotlight Home | Original HomeGate wraps a native Home fixture | Rendering, artwork, focus and transitions |
-| Game Info | Original GameHero is inserted before the Play controls in a fixture | Real app details, external games and return from play |
-| Other pages | Unregistered routes pass through unchanged | Friends, Store, Library, downloads, overlay and Steam Input |
-| Big Picture settings | Original Home, Game page and Personalize controls, account-specific storage and Back navigation | Steam settings entry, Xbox focus and Steam restart |
-| Metadata | Session cache, optional services unavailable | Windows providers and validation |
+## Choose your platform
 
-### Settings on the TV
+| Windows 11 | SteamOS / Linux |
+| :--- | :--- |
+| **Millennium edition** · Release candidate, not stable yet | **Decky edition** · Original upstream project |
+| Opens inside Steam Big Picture, with its native library and controls. | Developed for Steam Game Mode with Decky Loader. |
+| [Windows project & installation details](windows/millennium/README.md) | [Install the original Game Glance](https://github.com/michpalm/game-glance#install) |
+| [Current verification](windows/millennium/SANDBOX.md) | [Latest upstream release](https://github.com/michpalm/game-glance/releases/latest) |
 
-The intended path is **Big Picture → Settings → Game Glance**. The lab mounts the original controls for cover shape, corners, hero art, shading, game logos, accent colors, rows, feeds and statistics. The external utility is reserved for installation, updates, activation, deactivation and restoration. Unsupported pages stay native. No Millennium edition is installed or required by the lab.
+> **Windows status:** the automated Windows build and installer tests pass, and the release-format package has rendered in real Steam on Windows 11. The physical 4K/120 Hz and HDR/SDR checks remain pending. A stable Windows download has not been published. The Decky ZIP is not a Windows installer.
 
-HowLongToBeat gives **estimated play times**. Neither hours played nor achievements establish actual story progress. Cross-origin lookups are disabled in this experiment.
+## See it in action
 
-[Engineering notes and test steps](windows/README.md) · [Upstream project](https://github.com/michpalm/game-glance) · [Desktop discussion](https://github.com/michpalm/game-glance/issues/12)
+### Spotlight Home
+Your library takes centre stage. Select a game to see its art, native Play controls and at-a-glance information.
 
-### Credits
+![Spotlight Home in Steam Big Picture on Windows](docs/showcase/spotlight-home-windows.jpg)
 
-Game Glance © 2026 Michael Palma and the original contributors. Unofficial Windows adaptation by cronusfortunam. No affiliation with Valve or endorsement by the original authors.
+### A game page made for the screen
+Full-width artwork, clean controls, play time and achievements, without replacing Steam's actual launch actions.
 
-[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_LICENSES.md) · [Development dependencies and licensing](windows/README.md#distribution)
+![Game Glance's Portal 2 game page on Windows](docs/showcase/game-page-windows.jpg)
+
+<sub>Real screenshots from the Windows release-format test in Steam Big Picture (Spanish Steam locale, ultrawide Windows Sandbox). Account avatar and individual statistics are redacted; artwork belongs to its respective owners. The images are not mockups.</sub>
+
+For the original SteamOS/Linux experience, see the [upstream demos and feature documentation](https://github.com/michpalm/game-glance#game-glance).
+
+## What makes the Windows edition different?
+
+- **One installation:** Game Glance and its companion Big Picture theme are installed together through Millennium. No separate Decky installation or CSS Loader theme selection.
+- **Native Steam controls:** supports keyboard and mouse as well as a tested physical Xbox controller. Windows prompts use the corresponding input.
+- **Steam, not another launcher:** the original Play controls remain intact, for native and non-Steam shortcuts.
+- **Compatible extensions:** tested with Plugins Hub, CSS Loader / Float, and a locally patched NativeGameLink configuration. CSS Loader's active Big Picture theme takes priority; Game Glance yields instead of stacking competing styles.
+- **Reversible:** the installer preserves unrelated plugin settings and can restore the previously selected Millennium theme. The theme switch is explicit.
+
+## Windows requirements and installation
+
+Steam desktop client on Windows 11, [Millennium](https://github.com/SteamClientHomebrew/Millennium) (tested with 3.8.0), and Plugins Hub.
+
+The Windows package is still a release candidate. Follow the [technical installation guide](windows/millennium/README.md) and [verification checklist](windows/millennium/SANDBOX.md) if you are testing it. The [automated candidate build](https://github.com/cronusfortunam/game-glance/actions/runs/51578517992) is available to signed-in GitHub users while its artifact is retained; it is unsigned and intended for testing.
+
+Once installed, open Steam Big Picture, then **Quick Access → Plugins → Game Glance → Game Glance settings**. On a keyboard, F2 opens Quick Access. Exit Steam fully via the notification-area icon before running setup. The Windows installer does not install Millennium itself.
+
+## Feedback & credits
+
+Windows adaptation by [cronusfortunam](https://github.com/cronusfortunam). Original Game Glance by [Michael Palma and contributors](https://github.com/michpalm/game-glance). Please report Windows-specific issues in this fork; report upstream Decky/Linux issues to the [original project](https://github.com/michpalm/game-glance/issues).
+
+The [original README](README.upstream.md), [MIT license](LICENSE) and [third-party license notices](THIRD_PARTY_LICENSES.md) are preserved. Game Glance is not affiliated with Valve, Millennium or the game publishers. HowLongToBeat estimates are not a measure of story progression.
+
